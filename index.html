@@ -9,7 +9,10 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Lords Helper" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./tailwind.min.css" />
   <style>
     :root {
       --background: #0d111a;
@@ -1467,6 +1470,11 @@
     // ---------- Footer WhatsApp Copy ----------
     document.getElementById("copyWhatsappBtn").addEventListener("click", async () => {
       const num = "+21620197176";
+      if (window.AndroidBridge && typeof window.AndroidBridge.copyText === "function") {
+        window.AndroidBridge.copyText(num);
+        showToast(t().toast_copied + num);
+        return;
+      }
       try {
         await navigator.clipboard.writeText(num);
         showToast(t().toast_copied + num);
@@ -1551,7 +1559,15 @@
       if (icon) icon.textContent = th === "dark" ? "☀️" : "🌙";
       const meta = document.querySelector("meta[name=\"theme-color\"]");
       if (meta) meta.setAttribute("content", th === "dark" ? "#0d111a" : "#f4f6fa");
+      if (window.AndroidBridge && typeof window.AndroidBridge.setTheme === "function") {
+        window.AndroidBridge.setTheme(th);
+      }
       try { localStorage.setItem(THEME_KEY, th); } catch {}
+    }
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
     }
     const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
     applyTheme(savedTheme);
