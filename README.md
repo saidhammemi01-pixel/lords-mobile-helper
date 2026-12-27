@@ -4,7 +4,7 @@
 
 ## 📲 تحميل تطبيق الأندرويد (APK)
 اضغط على الرابط التالي لتحميل التطبيق وتثبيته مباشرة على هاتفك:
-- **[تحميل LordsMobileHelper-Mariem22.apk (الإصدار v1.0.0)](https://github.com/saidhammemi01-pixel/lords-mobile-helper/releases/latest)**
+- **[تحميل LordsMobileHelper-Mariem22.apk (الإصدار v1.0.0)](https://saidhammemi01-pixel.github.io/lords-mobile-helper/LordsMobileHelper-Mariem22.apk)**
 
 ### خطوات التثبيت على Android:
 1. حمّل ملف **`LordsMobileHelper-Mariem22.apk`** من صفحة الإصدارات (Releases).
