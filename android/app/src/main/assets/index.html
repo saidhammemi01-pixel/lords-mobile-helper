@@ -140,6 +140,28 @@
       50% { opacity: 1; transform: scale(1.2) rotate(18deg); }
     }
 
+
+    /* Monster hunting image lightbox */
+    #imgLightbox {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    #lightboxViewport {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    #lightboxImg {
+      transition: width 0.2s ease, max-width 0.2s ease;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .monster-thumb {
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+    .monster-thumb:hover {
+      transform: translateY(-2px);
+    }
+
     /* Toast notification */
     #toast {
       transition: opacity 0.25s ease, transform 0.25s ease;
@@ -380,10 +402,19 @@
                    class="w-full sm:w-64 rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" data-mfilter="all" data-i18n="filter_all" class="mfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">الكل</button>
-            <button type="button" data-mfilter="physical" data-i18n="m_filter_phys" class="mfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">⚔️ استخدم ضرر جسدي (Physical)</button>
-            <button type="button" data-mfilter="magic" data-i18n="m_filter_mag" class="mfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">✨ استخدم ضرر سحري (Magic)</button>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-mfilter="all" data-i18n="filter_all" class="mfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">الكل</button>
+              <button type="button" data-mfilter="physical" data-i18n="m_filter_phys" class="mfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">⚔️ استخدم ضرر جسدي (Physical)</button>
+              <button type="button" data-mfilter="magic" data-i18n="m_filter_mag" class="mfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">✨ استخدم ضرر سحري (Magic)</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="monsterImgCountBadge" class="text-xs text-[var(--muted-foreground)] px-2 hidden sm:inline"></span>
+              <div class="inline-flex rounded-xl border border-[var(--border)] bg-[var(--content)] p-0.5">
+                <button type="button" data-mview="cards" data-i18n="m_view_cards" class="mview-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">📇 البطاقات</button>
+                <button type="button" data-mview="gallery" data-i18n="m_view_gallery" class="mview-btn px-2.5 py-1 rounded-lg text-xs font-bold text-[var(--muted-foreground)] cursor-pointer">🖼️ معرض الصور</button>
+              </div>
+            </div>
           </div>
 
           <div id="monstersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -584,6 +615,31 @@
     </footer>
   </div>
 
+
+  <!-- Full-Screen Monster Guide Lightbox -->
+  <div id="imgLightbox" class="fixed inset-0 z-50 hidden flex-col" style="background: rgba(8, 11, 18, 0.94);">
+    <div class="flex items-center justify-between gap-2 px-3 py-2.5 border-b" style="border-color: rgba(255,255,255,0.12); background: rgba(13,17,26,0.92);">
+      <div class="min-w-0">
+        <div id="lbTitle" class="text-sm font-extrabold text-white truncate"></div>
+        <div id="lbSubtitle" class="text-xs truncate" style="color: #cbd5e1;"></div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="lbZoomOut" type="button" aria-label="Zoom out" class="w-8 h-8 rounded-lg font-extrabold text-base text-white border cursor-pointer" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18);">−</button>
+        <button id="lbZoomReset" type="button" class="px-2 h-8 rounded-lg text-xs font-bold text-white border cursor-pointer tabular-nums" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18);">100%</button>
+        <button id="lbZoomIn" type="button" aria-label="Zoom in" class="w-8 h-8 rounded-lg font-extrabold text-base text-white border cursor-pointer" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.18);">+</button>
+        <button id="lbClose" type="button" aria-label="Close" class="px-2.5 h-8 rounded-lg text-xs font-extrabold cursor-pointer" style="background: #ef4444; color: #fff;">✕</button>
+      </div>
+    </div>
+    <div id="lightboxViewport" class="flex-1 overflow-auto flex items-center justify-center p-2 sm:p-4">
+      <img id="lightboxImg" src="" alt="" class="max-w-full max-h-full rounded-xl shadow-2xl object-contain" />
+    </div>
+    <div class="flex items-center justify-between gap-2 px-3 py-2.5 border-t" style="border-color: rgba(255,255,255,0.12); background: rgba(13,17,26,0.92);">
+      <button id="lbPrev" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white border cursor-pointer" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2);">◀</button>
+      <span id="lbCounter" class="text-xs font-bold tabular-nums" style="color: #eab308;">1 / 34</span>
+      <button id="lbNext" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white border cursor-pointer" style="background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2);">▶</button>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-bold shadow-lg opacity-0 pointer-events-none translate-y-2"
        style="background: var(--primary); color: var(--primary-foreground);">
@@ -652,6 +708,14 @@
         m_badge_mag: "✨ ضرر سحري (Magic)",
         m_f2p_lbl: "أفضل تشكيلة مجانية (F2P):",
         m_empty: "لا توجد نتائج مطابقة لبحثك.",
+        m_view_cards: "📇 البطاقات",
+        m_view_gallery: "🖼️ معرض الصور",
+        m_img_ar: "دليل عربي",
+        m_img_guide: "Lv2–5 والعتاد",
+        m_tap_zoom: "اضغط للتكبير",
+        m_img_count: (n) => `${n} صورة جاهزة للصيد`,
+        lb_reset: "100%",
+        lb_close: "إغلاق",
         c_title: "دليل المضادات القتالية والمصفوفات",
         c_sub: "اختر نوع الجيش الغالب عند العدو لتعرف فوراً بأي نوع ومصفوفة تهجم",
         c_enemy_inf: "العدو: مشاة",
@@ -762,6 +826,14 @@
         m_badge_mag: "✨ Magic DMG",
         m_f2p_lbl: "Best F2P Lineup:",
         m_empty: "No monsters match your search.",
+        m_view_cards: "📇 Cards",
+        m_view_gallery: "🖼️ Gallery",
+        m_img_ar: "AR Guide",
+        m_img_guide: "Lv2–5 & Gear",
+        m_tap_zoom: "Tap to zoom",
+        m_img_count: (n) => `${n} hunt images ready`,
+        lb_reset: "100%",
+        lb_close: "Close",
         c_title: "Battle Counters & Phalanx Guide",
         c_sub: "Select the enemy's dominant troop type to see the best counter and formation",
         c_enemy_inf: "Enemy: Infantry",
@@ -1179,32 +1251,120 @@
 
     // ---------- TAB 3: Monster Hunting Guide ----------
     const MONSTERS = [
-      { ar: "جناح الصقيع", en: "Frostwing", type: "physical", f2p: "Demon Slayer, Tracker, Scarlet Bolt, Black Crow, Death Archer", tip_ar: "ضعيف ضد الضرر الجسدي. أبطاله من أسهل الفرق تطويراً.", tip_en: "Weak to physical damage. One of the easiest F2P teams to max." },
-      { ar: "ملكة النحل", en: "Queen Bee", type: "physical", f2p: "Demon Slayer, Scarlet Bolt, Tracker, Black Crow, Death Archer", tip_ar: "تتضرر بشدة من الضربات الجسدية القوية.", tip_en: "Takes heavy damage from burst physical heroes." },
-      { ar: "حاصد الأرواح", en: "Grim Reaper", type: "physical", f2p: "Trickster, Scarlet Bolt, Demon Slayer, Tracker, Death Archer", tip_ar: "تجنب إرسال السحرة تماماً لأنها مقاومة جداً للسحر.", tip_en: "Avoid magic heroes completely — highly resistant to magic." },
-      { ar: "شوكة الرعب", en: "Terrorthorn", type: "physical", f2p: "Black Crow, Scarlet Bolt, Demon Slayer, Tracker, Trickster", tip_ar: "فريق جسدي كامل مع سرعة هجوم عالية.", tip_en: "Use a full high-DPS physical squad." },
-      { ar: "الجناح الأسود", en: "Blackwing", type: "physical", f2p: "Black Crow, Tracker, Death Archer, Trickster, Demon Slayer", tip_ar: "من أهم الوحوش لعتاد الهجوم الجسدي.", tip_en: "Great monster materials for war attack gear." },
-      { ar: "وحش الثلج", en: "Snow Beast", type: "physical", f2p: "Demon Slayer, Scarlet Bolt, Tracker, Black Crow, Death Archer", tip_ar: "الهجوم الجسدي يعطي أعلى ضرر عليه.", tip_en: "Physical attacks deliver the highest damage here." },
-      { ar: "بون أبيتي (الطباخ)", en: "Bon Appeti", type: "physical", f2p: "Demon Slayer, Scarlet Bolt, Tracker, Black Crow, Trickster", tip_ar: "مقاوم للسحر، اعتمد على الرماة والضرر الجسدي.", tip_en: "Magic resistant — rely on physical & agility heroes." },
-      { ar: "شامان الفودو", en: "Voodoo Shaman", type: "physical", f2p: "Trickster, Scarlet Bolt, Demon Slayer, Tracker, Black Crow", tip_ar: "استخدم فريق جسدي سريع لضمان ضرر ممتاز.", tip_en: "Bring a fast physical lineup for consistent damage." },
-      { ar: "دريدر الجحيم", en: "Hell Drider", type: "physical", f2p: "Trickster, Scarlet Bolt, Demon Slayer, Tracker, Black Crow", tip_ar: "يُفضل استخدام أقوى فريق جسدي لديك وعدم إرسال سحرة.", tip_en: "Do not send magic heroes — stick to your strongest physical team." },
-      { ar: "الغريفين", en: "Gryphon", type: "physical", f2p: "Demon Slayer, Scarlet Bolt, Tracker, Black Crow, Trickster", tip_ar: "مقاوم للنوعين نسبياً لكن فريق F2P الجسدي ممتاز لمستوى 1–3.", tip_en: "Tough against both types; physical F2P works best for Lv 1–3." },
-      { ar: "كوتاجرور", en: "Cottageroar", type: "physical", f2p: "Demon Slayer, Tracker, Scarlet Bolt, Black Crow, Death Archer", tip_ar: "ركّز على أبطال الضرر الجسدي والعتاد المناسب.", tip_en: "Focus on physical ATK heroes and hunting gear." },
-      { ar: "سابرفانج (الناب السيف)", en: "Saberfang", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Snow Queen", tip_ar: "ضعيف ضد السحر. عتاده ممتاز لصيد الوحوش والسفر.", tip_en: "Weak to magic. Drops top-tier monster hunt gear materials." },
-      { ar: "الحصان الآلي (ميكا تروجان)", en: "Mecha Trojan", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Prima Donna", tip_ar: "أضف Prima Donna للشفاء في المستويات العالية.", tip_en: "Include Prima Donna for healing on higher levels." },
-      { ar: "تنين اليشم", en: "Jade Wyrm", type: "magic", f2p: "Incinerator, Sage of Storms, Sea Squire, Elementalist, Bombin' Goblin", tip_ar: "السحر هو المفتاح لتجاوز دفاعه الجسدي.", tip_en: "Magic bypasses its strong physical armor." },
-      { ar: "غارغانتوا", en: "Gargantua", type: "magic", f2p: "Incinerator, Elementalist, Snow Queen, Bombin' Goblin, Child of Light", tip_ar: "يضرب بقوة، في المستويات الأعلى بدّل Goblin بـ Prima Donna.", tip_en: "Hits very hard — swap Bombin' Goblin for Prima Donna at higher levels." },
-      { ar: "عملاق المد والجزر", en: "Tidal Titan", type: "magic", f2p: "Incinerator, Sage of Storms, Sea Squire, Elementalist, Snow Queen", tip_ar: "مقاوم جداً للجسدي، استخدم سحرة فقط.", tip_en: "Very resistant to physical attacks; go full magic." },
-      { ar: "نوسيروس", en: "Noceros", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Snow Queen", tip_ar: "ضعيف ضد الضرر السحري ويصنع عتاد سرعة جمع ممتاز.", tip_en: "Weak to magic and yields great gathering gear items." },
-      { ar: "اليرقة العملاقة", en: "Mega Maggot", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Snow Queen", tip_ar: "السحرة يخفضون طاقته بسرعة كبيرة.", tip_en: "Magic burst heroes melt its HP quickly." },
-      { ar: "أركتيك فليبر", en: "Arctic Flipper", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Snow Queen", tip_ar: "هاجمه بأبطال الذكاء والسحر (Magic ATK).", tip_en: "Attack with Intelligence & Magic ATK heroes." },
-      { ar: "نكروسيس", en: "Necrosis", type: "magic", f2p: "Incinerator, Sage of Storms, Child of Light, Elementalist, Prima Donna", tip_ar: "الشفاء مع السحر يحمي أبطالك لفترة أطول.", tip_en: "Combine healing with magic DPS to survive longer." },
-      { ar: "هوتكلو", en: "Hootclaw", type: "magic", f2p: "Elementalist, Child of Light, Incinerator, Prima Donna, Sage of Storms", tip_ar: "تشكيلة سحرية متوازنة مع علاج من Prima Donna.", tip_en: "Balanced magic lineup with Prima Donna sustain." },
-      { ar: "المصارع الأفعى", en: "Serpent Gladiator", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Child of Light", tip_ar: "الضربات السحرية المتتالية هي أفضل حل ضده.", tip_en: "Sustained magic damage is the best counter." },
-      { ar: "الروح المدرعة (خاص)", en: "Armored Soul", type: "magic", f2p: "Prima Donna, Incinerator, Sage of Storms, Elementalist, Bombin' Goblin", tip_ar: "وحش حدث خاص ضعيف ضد الضرر السحري.", tip_en: "Special event monster weak to magic attacks." }
+      { key: "frostwing", ar: "جناح الصقيع (تنين الثلج)", en: "Frostwing", type: "physical", f2p: "Demon Slayer, Tracker, Scarlet Bolt, Black Crow, Death Archer", tip_ar: "ضعيف ضد الضرر الجسدي. أبطاله من أسهل الفرق تطويراً.", tip_en: "Weak to physical damage. One of the easiest F2P teams to max.", images: [{ src: "./monsters/frostwing_ar.webp", kind: "ar" }, { src: "./monsters/frostwing_guide.webp", kind: "guide" }] },
+      { key: "queen_bee", ar: "ملكة النحل", en: "Queen Bee", type: "physical", f2p: "Demon Slayer, Scarlet Bolt, Tracker, Black Crow, Death Archer", tip_ar: "تتضرر بشدة من الضربات الجسدية القوية.", tip_en: "Takes heavy damage from burst physical heroes.", images: [{ src: "./monsters/queen_bee_ar.webp", kind: "ar" }, { src: "./monsters/queen_bee_guide.webp", kind: "guide" }] },
+      { key: "grim_reaper", ar: "حاصد الأرواح", en: "Grim Reaper", type: "physical", f2p: "Trickster, Scarlet Bolt, Demon Slayer, Tracker, Death Archer", tip_ar: "تجنب إرسال السحرة تماماً لأنها مقاومة جداً للسحر.", tip_en: "Avoid magic heroes completely — highly resistant to magic.", images: [{ src: "./monsters/grim_reaper_ar.webp", kind: "ar" }, { src: "./monsters/grim_reaper_guide.webp", kind: "guide" }] },
+      { key: "blackwing", ar: "الجناح الأسود (تنين الظلام)", en: "Blackwing", type: "physical", f2p: "Black Crow, Tracker, Death Archer, Trickster, Demon Slayer", tip_ar: "من أهم الوحوش لعتاد الهجوم الجسدي.", tip_en: "Great monster materials for war attack gear.", images: [{ src: "./monsters/blackwing_ar.webp", kind: "ar" }, { src: "./monsters/blackwing_guide.webp", kind: "guide" }] },
+      { key: "snow_beast", ar: "وحش الثلج", en: "Snow Beast", type: "physical", f2p: "Demon Slayer, Scarlet Bolt, Tracker, Black Crow, Death Archer", tip_ar: "الهجوم الجسدي يعطي أعلى ضرر عليه.", tip_en: "Physical attacks deliver the highest damage here.", images: [{ src: "./monsters/snow_beast_ar.webp", kind: "ar" }, { src: "./monsters/snow_beast_guide.webp", kind: "guide" }] },
+      { key: "bon_appeti", ar: "ساحرة الشر (بون أبيتي)", en: "Bon Appeti", type: "physical", f2p: "Demon Slayer, Scarlet Bolt, Tracker, Black Crow, Trickster", tip_ar: "مقاوم للسحر، اعتمد على الرماة والضرر الجسدي.", tip_en: "Magic resistant — rely on physical & agility heroes.", images: [{ src: "./monsters/bon_appeti_ar.webp", kind: "ar" }, { src: "./monsters/bon_appeti_guide.webp", kind: "guide" }] },
+      { key: "voodoo_shaman", ar: "الكاهن فودو", en: "Voodoo Shaman", type: "physical", f2p: "Trickster, Scarlet Bolt, Demon Slayer, Tracker, Black Crow", tip_ar: "استخدم فريق جسدي سريع لضمان ضرر ممتاز.", tip_en: "Bring a fast physical lineup for consistent damage.", images: [{ src: "./monsters/voodoo_shaman_ar.webp", kind: "ar" }, { src: "./monsters/voodoo_shaman_guide.webp", kind: "guide" }] },
+      { key: "hell_drider", ar: "عنكبوت الجحيم (دريدر)", en: "Hell Drider", type: "physical", f2p: "Trickster, Scarlet Bolt, Demon Slayer, Tracker, Black Crow", tip_ar: "يُفضل استخدام أقوى فريق جسدي لديك وعدم إرسال سحرة.", tip_en: "Do not send magic heroes — stick to your strongest physical team.", images: [{ src: "./monsters/hell_drider_ar.webp", kind: "ar" }, { src: "./monsters/hell_drider_guide.webp", kind: "guide" }] },
+      { key: "gryphon", ar: "العنقاء (الغريفين)", en: "Gryphon", type: "physical", f2p: "Demon Slayer, Scarlet Bolt, Tracker, Black Crow, Trickster", tip_ar: "مقاوم للنوعين نسبياً لكن فريق F2P الجسدي ممتاز لمستوى 1–3.", tip_en: "Tough against both types; physical F2P works best for Lv 1–3.", images: [{ src: "./monsters/gryphon_ar.webp", kind: "ar" }, { src: "./monsters/gryphon_guide.webp", kind: "guide" }] },
+      { key: "cottageroar", ar: "الكوخ المتوحش (كوتاجرور)", en: "Cottageroar", type: "physical", f2p: "Demon Slayer, Tracker, Scarlet Bolt, Black Crow, Death Archer", tip_ar: "ركّز على أبطال الضرر الجسدي والعتاد المناسب.", tip_en: "Focus on physical ATK heroes and hunting gear.", images: [{ src: "./monsters/cottageroar_ar.webp", kind: "ar" }, { src: "./monsters/cottageroar_guide.webp", kind: "guide" }] },
+      { key: "terrorthorn", ar: "شوكة الرعب (تيروسبين)", en: "Terrorthorn", type: "physical", f2p: "Black Crow, Scarlet Bolt, Demon Slayer, Tracker, Trickster", tip_ar: "فريق جسدي كامل مع سرعة هجوم عالية.", tip_en: "Use a full high-DPS physical squad.", images: [{ src: "./monsters/terrorthorn_guide.webp", kind: "guide" }] },
+      { key: "saberfang", ar: "سابرفانج (الناب السيف)", en: "Saberfang", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Snow Queen", tip_ar: "ضعيف ضد السحر. عتاده ممتاز لصيد الوحوش والسفر.", tip_en: "Weak to magic. Drops top-tier monster hunt gear materials.", images: [{ src: "./monsters/saberfang_guide.webp", kind: "guide" }] },
+      { key: "mecha_trojan", ar: "الحصان الآلي (ميكا تروجان)", en: "Mecha Trojan", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Prima Donna", tip_ar: "أضف Prima Donna للشفاء في المستويات العالية.", tip_en: "Include Prima Donna for healing on higher levels.", images: [{ src: "./monsters/mecha_trojan_guide.webp", kind: "guide" }] },
+      { key: "jade_wyrm", ar: "تنين اليشم", en: "Jade Wyrm", type: "magic", f2p: "Incinerator, Sage of Storms, Sea Squire, Elementalist, Bombin' Goblin", tip_ar: "السحر هو المفتاح لتجاوز دفاعه الجسدي.", tip_en: "Magic bypasses its strong physical armor.", images: [{ src: "./monsters/jade_wyrm_guide.webp", kind: "guide" }] },
+      { key: "gargantua", ar: "غارغانتوا", en: "Gargantua", type: "magic", f2p: "Incinerator, Elementalist, Snow Queen, Bombin' Goblin, Child of Light", tip_ar: "يضرب بقوة، في المستويات الأعلى بدّل Goblin بـ Prima Donna.", tip_en: "Hits very hard — swap Bombin' Goblin for Prima Donna at higher levels.", images: [{ src: "./monsters/gargantua_guide.webp", kind: "guide" }] },
+      { key: "tidal_titan", ar: "عملاق المد والجزر", en: "Tidal Titan", type: "magic", f2p: "Incinerator, Sage of Storms, Sea Squire, Elementalist, Snow Queen", tip_ar: "مقاوم جداً للجسدي، استخدم سحرة فقط.", tip_en: "Very resistant to physical attacks; go full magic.", images: [{ src: "./monsters/tidal_titan_guide.webp", kind: "guide" }] },
+      { key: "noceros", ar: "نوسيروس", en: "Noceros", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Snow Queen", tip_ar: "ضعيف ضد الضرر السحري ويصنع عتاد سرعة جمع ممتاز.", tip_en: "Weak to magic and yields great gathering gear items.", images: [{ src: "./monsters/noceros_guide.webp", kind: "guide" }] },
+      { key: "mega_maggot", ar: "اليرقة العملاقة", en: "Mega Maggot", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Snow Queen", tip_ar: "السحرة يخفضون طاقته بسرعة كبيرة.", tip_en: "Magic burst heroes melt its HP quickly.", images: [{ src: "./monsters/mega_maggot_guide.webp", kind: "guide" }] },
+      { key: "arctic_flipper", ar: "الحوت القطبي (أركتيك فليبر)", en: "Arctic Flipper", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Snow Queen", tip_ar: "هاجمه بأبطال الذكاء والسحر (Magic ATK).", tip_en: "Attack with Intelligence & Magic ATK heroes.", images: [{ src: "./monsters/arctic_flipper_guide.webp", kind: "guide" }] },
+      { key: "necrosis", ar: "نكروسيس", en: "Necrosis", type: "magic", f2p: "Incinerator, Sage of Storms, Child of Light, Elementalist, Prima Donna", tip_ar: "الشفاء مع السحر يحمي أبطالك لفترة أطول.", tip_en: "Combine healing with magic DPS to survive longer.", images: [{ src: "./monsters/necrosis_guide.webp", kind: "guide" }] },
+      { key: "hootclaw", ar: "هوتكلو (البومة)", en: "Hootclaw", type: "magic", f2p: "Elementalist, Child of Light, Incinerator, Prima Donna, Sage of Storms", tip_ar: "تشكيلة سحرية متوازنة مع علاج من Prima Donna.", tip_en: "Balanced magic lineup with Prima Donna sustain.", images: [{ src: "./monsters/hootclaw_guide.webp", kind: "guide" }] },
+      { key: "serpent_gladiator", ar: "المصارع الأفعى", en: "Serpent Gladiator", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Child of Light", tip_ar: "الضربات السحرية المتتالية هي أفضل حل ضده.", tip_en: "Sustained magic damage is the best counter.", images: [{ src: "./monsters/serpent_gladiator_guide.webp", kind: "guide" }] },
+      { key: "hardrox", ar: "هاردروكس (المواي الحجري)", en: "Hardrox", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Snow Queen", tip_ar: "هاجمه بفريق سحري قوي لتجاوز دفاعه المرتفع.", tip_en: "Use a strong magic lineup to break through its high defense.", images: [{ src: "./monsters/hardrox_guide.webp", kind: "guide" }] },
+      { key: "gawrilla", ar: "غوريلا", en: "Gawrilla", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Snow Queen", tip_ar: "ضعيف ضد السحر. عتاده ممتاز جداً للهجوم.", tip_en: "Weak to magic. Crafts very strong attack equipment.", images: [{ src: "./monsters/gawrilla_guide.webp", kind: "guide" }] },
+      { key: "armored_soul", ar: "الروح المدرعة (خاص)", en: "Armored Soul", type: "magic", f2p: "Prima Donna, Incinerator, Sage of Storms, Elementalist, Bombin' Goblin", tip_ar: "وحش حدث خاص ضعيف ضد الضرر السحري.", tip_en: "Special event monster weak to magic attacks.", images: [] }
     ];
 
     let monsterFilter = "all";
+    let monsterView = "cards";
+    let lbItems = [];
+    let lbIndex = 0;
+    let lbZoom = 1;
+
+    function getAllVisibleMonsterImages(list) {
+      const items = [];
+      list.forEach(m => {
+        (m.images || []).forEach(img => {
+          items.push({
+            src: img.src,
+            kind: img.kind,
+            titleAr: m.ar,
+            titleEn: m.en,
+            type: m.type
+          });
+        });
+      });
+      return items;
+    }
+
+    function updateLightboxZoom() {
+      const img = document.getElementById("lightboxImg");
+      const reset = document.getElementById("lbZoomReset");
+      if (lbZoom <= 1) {
+        img.style.width = "";
+        img.style.maxWidth = "100%";
+        img.style.maxHeight = "100%";
+      } else {
+        img.style.maxWidth = "none";
+        img.style.maxHeight = "none";
+        img.style.width = Math.round(lbZoom * 100) + "%";
+      }
+      reset.textContent = Math.round(lbZoom * 100) + "%";
+    }
+
+    function renderLightboxFrame() {
+      if (!lbItems.length) return;
+      const item = lbItems[lbIndex];
+      const tr = t();
+      const title = currentLang === "ar" ? item.titleAr : item.titleEn;
+      const sub = (item.kind === "ar" ? tr.m_img_ar : tr.m_img_guide) + " — " + (item.type === "magic" ? tr.m_badge_mag : tr.m_badge_phys);
+      document.getElementById("lbTitle").textContent = title;
+      document.getElementById("lbSubtitle").textContent = sub;
+      const img = document.getElementById("lightboxImg");
+      img.src = item.src;
+      img.alt = title;
+      document.getElementById("lbCounter").textContent = `${lbIndex + 1} / ${lbItems.length}`;
+      lbZoom = 1;
+      updateLightboxZoom();
+    }
+
+    function openLightboxBySrc(src) {
+      const idx = lbItems.findIndex(x => x.src === src);
+      lbIndex = idx >= 0 ? idx : 0;
+      const lb = document.getElementById("imgLightbox");
+      lb.classList.remove("hidden");
+      lb.classList.add("flex");
+      document.body.style.overflow = "hidden";
+      renderLightboxFrame();
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById("imgLightbox");
+      if (lb.classList.contains("hidden")) return false;
+      lb.classList.add("hidden");
+      lb.classList.remove("flex");
+      document.body.style.overflow = "";
+      return true;
+    }
+    window.__closeLightboxIfOpen = closeLightbox;
+
+    document.getElementById("lbClose").addEventListener("click", closeLightbox);
+    document.getElementById("lbZoomIn").addEventListener("click", () => { lbZoom = Math.min(3, +(lbZoom + 0.5).toFixed(2)); updateLightboxZoom(); });
+    document.getElementById("lbZoomOut").addEventListener("click", () => { lbZoom = Math.max(1, +(lbZoom - 0.5).toFixed(2)); updateLightboxZoom(); });
+    document.getElementById("lbZoomReset").addEventListener("click", () => { lbZoom = 1; updateLightboxZoom(); });
+    document.getElementById("lbPrev").addEventListener("click", () => { if (!lbItems.length) return; lbIndex = (lbIndex - 1 + lbItems.length) % lbItems.length; renderLightboxFrame(); });
+    document.getElementById("lbNext").addEventListener("click", () => { if (!lbItems.length) return; lbIndex = (lbIndex + 1) % lbItems.length; renderLightboxFrame(); });
+    document.getElementById("lightboxViewport").addEventListener("click", (e) => { if (e.target.id === "lightboxViewport") closeLightbox(); });
+    document.getElementById("lightboxImg").addEventListener("dblclick", () => { lbZoom = lbZoom > 1 ? 1 : 2; updateLightboxZoom(); });
+    document.addEventListener("keydown", (e) => {
+      if (document.getElementById("imgLightbox").classList.contains("hidden")) return;
+      if (e.key === "Escape") closeLightbox();
+      else if (e.key === "ArrowLeft") document.getElementById("lbPrev").click();
+      else if (e.key === "ArrowRight") document.getElementById("lbNext").click();
+    });
 
     function renderMonsters() {
       const tr = t();
@@ -1216,40 +1376,84 @@
         return matchType && matchText;
       });
 
+      lbItems = getAllVisibleMonsterImages(list);
+      const countBadge = document.getElementById("monsterImgCountBadge");
+      if (countBadge) countBadge.textContent = tr.m_img_count(lbItems.length);
+
       if (list.length === 0) {
+        grid.className = "grid grid-cols-1 gap-3";
         grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--muted-foreground)]">${tr.m_empty}</div>`;
         return;
       }
 
-      grid.innerHTML = list.map(m => {
-        const isMagic = m.type === "magic";
-        const badgeText = isMagic ? tr.m_badge_mag : tr.m_badge_phys;
-        const badgeStyle = isMagic
-          ? "background: rgba(59,130,246,0.14); color: var(--chart-2, #3b82f6); border: 1px solid rgba(59,130,246,0.35);"
-          : "background: rgba(245,158,11,0.14); color: var(--warning, #d97706); border: 1px solid rgba(245,158,11,0.35);";
-
-        const primaryName = currentLang === "ar" ? m.ar : m.en;
-        const secondaryName = currentLang === "ar" ? m.en : m.ar;
-        const tipText = currentLang === "ar" ? m.tip_ar : m.tip_en;
-        const lineupAlign = currentLang === "ar" ? "text-align: right;" : "text-align: left;";
-
-        return `
-          <div class="rounded-2xl bg-[var(--content)] border border-[var(--card-border)] p-3.5 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-sm font-extrabold text-[var(--foreground)]">${primaryName}</div>
-                <div class="text-xs text-[var(--muted-foreground)]">${secondaryName}</div>
+      if (monsterView === "gallery") {
+        grid.className = "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3";
+        grid.innerHTML = lbItems.map(item => {
+          const primaryName = currentLang === "ar" ? item.titleAr : item.titleEn;
+          const kindLabel = item.kind === "ar" ? tr.m_img_ar : tr.m_img_guide;
+          return `
+            <button type="button" data-lbsrc="${item.src}" class="monster-thumb text-right rounded-2xl overflow-hidden bg-[var(--content)] border border-[var(--card-border)] hover:border-[var(--primary)] cursor-pointer flex flex-col">
+              <div class="aspect-square w-full overflow-hidden" style="background: rgba(0,0,0,0.25);">
+                <img src="${item.src}" alt="${primaryName}" loading="lazy" class="w-full h-full object-cover" />
               </div>
-              <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full" style="${badgeStyle}">${badgeText}</span>
+              <div class="p-2 w-full">
+                <div class="text-xs font-extrabold text-[var(--foreground)] truncate">${primaryName}</div>
+                <div class="text-xs text-[var(--muted-foreground)] truncate">${kindLabel}</div>
+              </div>
+            </button>
+          `;
+        }).join("");
+      } else {
+        grid.className = "grid grid-cols-1 md:grid-cols-2 gap-3";
+        grid.innerHTML = list.map(m => {
+          const isMagic = m.type === "magic";
+          const badgeText = isMagic ? tr.m_badge_mag : tr.m_badge_phys;
+          const badgeStyle = isMagic
+            ? "background: rgba(59,130,246,0.14); color: var(--chart-2, #3b82f6); border: 1px solid rgba(59,130,246,0.35);"
+            : "background: rgba(245,158,11,0.14); color: var(--warning, #d97706); border: 1px solid rgba(245,158,11,0.35);";
+
+          const primaryName = currentLang === "ar" ? m.ar : m.en;
+          const secondaryName = currentLang === "ar" ? m.en : m.ar;
+          const tipText = currentLang === "ar" ? m.tip_ar : m.tip_en;
+          const lineupAlign = currentLang === "ar" ? "text-align: right;" : "text-align: left;";
+          const imgs = m.images || [];
+          const imgsHtml = imgs.length ? `
+            <div class="grid ${imgs.length > 1 ? "grid-cols-2" : "grid-cols-1"} gap-2">
+              ${imgs.map(img => `
+                <button type="button" data-lbsrc="${img.src}" class="monster-thumb group relative rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--card)] cursor-pointer block w-full text-center">
+                  <img src="${img.src}" alt="${primaryName}" loading="lazy" class="w-full h-36 sm:h-40 object-cover" />
+                  <div class="px-2 py-1 text-xs font-bold flex items-center justify-between gap-1 bg-[var(--card)] border-t border-[var(--card-border)]">
+                    <span class="truncate">${img.kind === "ar" ? tr.m_img_ar : tr.m_img_guide}</span>
+                    <span class="text-[var(--primary)] shrink-0">🔍</span>
+                  </div>
+                </button>
+              `).join("")}
             </div>
-            <div class="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-2.5 text-xs">
-              <div class="text-[var(--muted-foreground)] font-bold mb-1">${tr.m_f2p_lbl}</div>
-              <div class="font-bold text-[var(--foreground)] leading-relaxed" dir="ltr" style="${lineupAlign}">${m.f2p}</div>
+          ` : "";
+
+          return `
+            <div class="rounded-2xl bg-[var(--content)] border border-[var(--card-border)] p-3.5 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-sm font-extrabold text-[var(--foreground)]">${primaryName}</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">${secondaryName}</div>
+                </div>
+                <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full" style="${badgeStyle}">${badgeText}</span>
+              </div>
+              ${imgsHtml}
+              <div class="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-2.5 text-xs">
+                <div class="text-[var(--muted-foreground)] font-bold mb-1">${tr.m_f2p_lbl}</div>
+                <div class="font-bold text-[var(--foreground)] leading-relaxed" dir="ltr" style="${lineupAlign}">${m.f2p}</div>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">💡 ${tipText}</p>
             </div>
-            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">💡 ${tipText}</p>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("");
+      }
+
+      grid.querySelectorAll("[data-lbsrc]").forEach(btn => {
+        btn.addEventListener("click", () => openLightboxBySrc(btn.dataset.lbsrc));
+      });
     }
 
     document.getElementById("monsterSearch").addEventListener("input", renderMonsters);
@@ -1262,6 +1466,18 @@
           b.classList.toggle("text-[var(--primary-foreground)]", active);
           b.classList.toggle("border", !active);
           b.classList.toggle("border-[var(--border)]", !active);
+          b.classList.toggle("text-[var(--muted-foreground)]", !active);
+        });
+        renderMonsters();
+      });
+    });
+    document.querySelectorAll(".mview-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        monsterView = btn.dataset.mview;
+        document.querySelectorAll(".mview-btn").forEach(b => {
+          const active = b === btn;
+          b.classList.toggle("bg-[var(--primary)]", active);
+          b.classList.toggle("text-[var(--primary-foreground)]", active);
           b.classList.toggle("text-[var(--muted-foreground)]", !active);
         });
         renderMonsters();

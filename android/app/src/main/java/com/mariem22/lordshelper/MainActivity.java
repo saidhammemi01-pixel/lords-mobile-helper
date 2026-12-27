@@ -122,8 +122,19 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
+        if (webView != null) {
+            webView.evaluateJavascript(
+                "(function(){ return window.__closeLightboxIfOpen ? window.__closeLightboxIfOpen() : false; })()",
+                value -> {
+                    if (!"true".equals(value)) {
+                        if (webView.canGoBack()) {
+                            webView.goBack();
+                        } else {
+                            MainActivity.super.onBackPressed();
+                        }
+                    }
+                }
+            );
         } else {
             super.onBackPressed();
         }
