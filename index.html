@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مساعد لوردس موبايل | Mariem22</title>
+  <meta name="description" content="Lords Mobile Helper App (Arabic / English) — Speedup Calculator, Troop Training Calculator, Monster Hunting F2P Lineups, Battle Counters, Shield Timer & Daily Checklist by Mariem22." />
+  <meta name="theme-color" content="#0e1118" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Lords Helper" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0d111a;
+      --content: #141a27;
+      --card: #1a2233;
+      --card-border: #273248;
+      --border: #313f59;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #eab308;
+      --primary-foreground: #141005;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-2: #60a5fa;
+    }
+    html[data-theme="light"] {
+      --background: #f4f6fa;
+      --content: #eef1f6;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --primary: #ca8a04;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-2: #2563eb;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: "Segoe UI", Tahoma, "Arabic Typesetting", system-ui, -apple-system, sans-serif;
+    }
+
+    /* Hide scrollbars nicely on horizontal tab strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Subtle animated tab fade */
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel.active {
+      display: block;
+      animation: tabFadeIn 0.25s ease-out;
+    }
+    .tab-panel {
+      display: none;
+    }
+
+    /* Shining royal footer name requested explicitly by user: Mariem22 */
+    .mariem-crest {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #1b1610 0%, #2a2013 45%, #19140e 100%);
+      border: 1px solid rgba(245, 197, 66, 0.45);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28), 0 0 24px rgba(245, 197, 66, 0.14) inset;
+    }
+    .mariem-crest::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        115deg,
+        transparent 20%,
+        rgba(255, 224, 125, 0.08) 42%,
+        rgba(255, 240, 180, 0.18) 50%,
+        rgba(255, 224, 125, 0.08) 58%,
+        transparent 80%
+      );
+      transform: translateX(-120%);
+      animation: crestSweep 4.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes crestSweep {
+      0% { transform: translateX(-120%); }
+      55%, 100% { transform: translateX(120%); }
+    }
+
+    .mariem-shine-text {
+      display: inline-block;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      background: linear-gradient(
+        110deg,
+        #d4a017 0%,
+        #f8d568 20%,
+        #fff6cc 40%,
+        #ffd54f 52%,
+        #ffffff 60%,
+        #f5b935 76%,
+        #c89212 100%
+      );
+      background-size: 240% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: goldShimmer 3.2s linear infinite, nameGlow 2.6s ease-in-out infinite alternate;
+      filter: drop-shadow(0 0 10px rgba(255, 208, 70, 0.55));
+    }
+    @keyframes goldShimmer {
+      0% { background-position: 200% center; }
+      100% { background-position: -40% center; }
+    }
+    @keyframes nameGlow {
+      from { filter: drop-shadow(0 0 8px rgba(255, 208, 70, 0.45)) drop-shadow(0 0 2px rgba(255, 245, 200, 0.5)); }
+      to { filter: drop-shadow(0 0 18px rgba(255, 215, 80, 0.9)) drop-shadow(0 0 6px rgba(255, 250, 220, 0.85)); }
+    }
+
+    .sparkle {
+      position: absolute;
+      pointer-events: none;
+      animation: sparkleTwinkle 2.4s ease-in-out infinite;
+    }
+    .sparkle:nth-child(2) { animation-delay: 0.7s; }
+    .sparkle:nth-child(3) { animation-delay: 1.4s; }
+    .sparkle:nth-child(4) { animation-delay: 1.9s; }
+    @keyframes sparkleTwinkle {
+      0%, 100% { opacity: 0.15; transform: scale(0.65) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.2) rotate(18deg); }
+    }
+
+    /* Toast notification */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0"
+             style="background: linear-gradient(135deg, #b8860b, #f4c430); box-shadow: 0 4px 14px rgba(212,160,23,0.32);">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="#1b1408" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L4 6v6c0 5.5 3.4 9.7 8 10 4.6-.3 8-4.5 8-10V6l-8-4z"/>
+            <path d="M9.5 11.5L12 8l2.5 3.5-2.5 4-2.5-4z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 id="appTitle" class="text-lg sm:text-xl font-extrabold text-[var(--foreground)] truncate">
+            مساعد لوردس موبايل الشامل
+          </h1>
+          <p id="appSubtitle" class="text-xs sm:text-sm text-[var(--muted-foreground)] mt-0.5">
+            أدوات سريعة وحاسبات دقيقة لتسهيل اللعب على كل معجبي Lords Mobile
+          </p>
+        </div>
+      </div>
+
+      <!-- Header Actions: Shield Indicator + Language Switcher -->
+      <div class="flex items-center gap-2 self-start sm:self-center shrink-0 flex-wrap">
+        <button id="headerShieldBtn" type="button"
+                class="flex items-center gap-2 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:opacity-90 transition text-xs font-semibold cursor-pointer shrink-0">
+          <span id="headerShieldDot" class="w-2.5 h-2.5 rounded-full bg-[var(--muted-foreground)]"></span>
+          <span id="headerShieldLabel">الدرع: غير مفعّل</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" aria-label="تبديل المظهر / Toggle Theme"
+                class="flex items-center justify-center w-9 h-9 rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] hover:opacity-90 transition text-sm cursor-pointer shrink-0">
+          <span id="themeToggleIcon">☀️</span>
+        </button>
+
+        <button id="langToggleBtn" type="button"
+                aria-label="تغيير اللغة / Switch Language"
+                class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition text-xs font-extrabold cursor-pointer shrink-0">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M2 12h20"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          <span id="langToggleLabel">English</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav id="navTabs" aria-label="أقسام التطبيق" class="overflow-x-auto no-scrollbar -mx-1 px-1">
+      <div class="inline-flex sm:flex gap-2 min-w-full sm:min-w-0 p-1 rounded-2xl bg-[var(--card)] border border-[var(--border)]">
+        <button type="button" data-tab="speedups" class="tab-btn whitespace-nowrap flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5 bg-[var(--primary)] text-[var(--primary-foreground)]">
+          <span>⏱️</span><span data-i18n="tab_speedups">المسارعات</span>
+        </button>
+        <button type="button" data-tab="troops" class="tab-btn whitespace-nowrap flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+          <span>⚔️</span><span data-i18n="tab_troops">الجيش والتدريب</span>
+        </button>
+        <button type="button" data-tab="monsters" class="tab-btn whitespace-nowrap flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+          <span>🐉</span><span data-i18n="tab_monsters">صائد الوحوش</span>
+        </button>
+        <button type="button" data-tab="counters" class="tab-btn whitespace-nowrap flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+          <span>🛡️</span><span data-i18n="tab_counters">المضادات والتشكيل</span>
+        </button>
+        <button type="button" data-tab="daily" class="tab-btn whitespace-nowrap flex-1 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center justify-center gap-1.5 text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+          <span>📋</span><span data-i18n="tab_daily">الدرع والمهام</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="space-y-5">
+
+      <!-- TAB 1: Speedup Calculator -->
+      <section id="tab-speedups" class="tab-panel active space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <!-- Summary & Target -->
+          <div class="lg:col-span-1 space-y-4 order-1 lg:order-2">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-4">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-extrabold" data-i18n="sp_total_title">إجمالي المسارعات</h2>
+                <button id="clearSpeedupsBtn" type="button" data-i18n="btn_clear" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--error)] hover:border-[var(--error)] transition cursor-pointer">
+                  تصفير
+                </button>
+              </div>
+
+              <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3.5 text-center">
+                <div id="speedupTotalFormatted" class="text-xl sm:text-2xl font-black text-[var(--primary)] tabular-nums" dir="ltr">0d 00h 00m</div>
+                <div id="speedupTotalDetail" class="text-xs text-[var(--muted-foreground)] mt-1 tabular-nums">0 دقيقة إجمالية</div>
+                <div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-[var(--card-border)] text-xs">
+                  <div>
+                    <div class="text-[var(--muted-foreground)]" data-i18n="sp_hours_label">ساعات</div>
+                    <div id="speedupTotalHours" class="font-bold tabular-nums mt-0.5">0</div>
+                  </div>
+                  <div>
+                    <div class="text-[var(--muted-foreground)]" data-i18n="sp_gems_label">تعادل تقريبي</div>
+                    <div id="speedupGemEstimate" class="font-bold tabular-nums mt-0.5">0 جوهرة</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Goal Comparison -->
+              <div class="space-y-2.5 pt-1">
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold" data-i18n="sp_goal_title">مقارنة مع هدف (بناء / بحث)</label>
+                  <span class="text-xs text-[var(--muted-foreground)]" data-i18n="optional">اختياري</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                  <label class="block text-xs text-[var(--muted-foreground)]">
+                    <span data-i18n="lbl_days">أيام</span>
+                    <input id="goalDays" type="number" min="0" value="7" class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+                  </label>
+                  <label class="block text-xs text-[var(--muted-foreground)]">
+                    <span data-i18n="lbl_hours">ساعات</span>
+                    <input id="goalHours" type="number" min="0" max="23" value="0" class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+                  </label>
+                  <label class="block text-xs text-[var(--muted-foreground)]">
+                    <span data-i18n="lbl_minutes">دقائق</span>
+                    <input id="goalMinutes" type="number" min="0" max="59" value="0" class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2.5 py-1.5 text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+                  </label>
+                </div>
+
+                <div class="w-full h-2.5 rounded-full bg-[var(--content)] border border-[var(--card-border)] overflow-hidden">
+                  <div id="goalProgressBar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: var(--primary);"></div>
+                </div>
+                <div id="goalStatusText" class="text-xs text-[var(--muted-foreground)] font-semibold">
+                  أدخل عدد المسارعات التي تملكها لمعرفة الفائض أو الناقص.
+                </div>
+              </div>
+
+              <button id="sampleSpeedupsBtn" type="button" data-i18n="sp_sample_btn" class="w-full py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-bold hover:opacity-90 transition cursor-pointer">
+                تجربة أرقام جاهزة
+              </button>
+            </div>
+          </div>
+
+          <!-- Inputs Grid -->
+          <div class="lg:col-span-2 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3 order-2 lg:order-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold" data-i18n="sp_input_title">أدخل مسارعات حقيبتك</h2>
+                <p class="text-xs text-[var(--muted-foreground)]" data-i18n="sp_input_sub">يتم الحفظ تلقائياً في متصفحك لسهولة الرجوع إليها</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-spcat="all" data-i18n="filter_all" class="spcat-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">الكل</button>
+                <button type="button" data-spcat="short" data-i18n="sp_filter_short" class="spcat-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">دقائق</button>
+                <button type="button" data-spcat="long" data-i18n="sp_filter_long" class="spcat-btn px-2.5 py-1 rounded-lg text-xs font-bold border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">ساعات وأيام</button>
+              </div>
+            </div>
+
+            <div id="speedupInputsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Troop Training Calculator -->
+      <section id="tab-troops" class="tab-panel space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold" data-i18n="tr_title">حاسبة تدريب الجيش والقوة (T1 – T4)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]" data-i18n="tr_sub">احسب القوة المكتسبة، الموارد المطلوبة، والوقت الفعلي بعد سرعة التدريب</p>
+            </div>
+            <div class="text-xs px-2.5 py-1 rounded-lg bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]" data-i18n="tr_t5_note">
+              معلومة: T5 = 48 قوة للوحدة (يحتاج Lunite للترقية)
+            </div>
+          </div>
+
+          <!-- Boost Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <label class="block text-xs font-bold text-[var(--muted-foreground)]">
+              <span data-i18n="tr_boost_label">سرعة التدريب الإضافية (%)</span>
+              <input id="troopSpeedBoost" type="number" min="0" max="2000" value="350" class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            </label>
+            <label class="block text-xs font-bold text-[var(--muted-foreground)]">
+              <span data-i18n="tr_subsidy_label">تخفيض التكلفة / الدعم (%)</span>
+              <input id="troopSubsidy" type="number" min="0" max="50" value="0" class="mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-2 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+            </label>
+            <div class="flex items-end gap-2">
+              <button id="addTroopRowBtn" type="button" data-i18n="tr_add_row" class="flex-1 py-2 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs sm:text-sm font-bold hover:opacity-95 transition cursor-pointer">
+                + إضافة صف تدريب
+              </button>
+              <button id="resetTroopRowsBtn" type="button" data-i18n="btn_clear_rows" class="py-2 px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-bold text-[var(--muted-foreground)] hover:text-[var(--error)] transition cursor-pointer">
+                مسح
+              </button>
+            </div>
+          </div>
+
+          <!-- Troop Batch Rows -->
+          <div id="troopRowsContainer" class="space-y-2.5"></div>
+
+          <!-- Totals Output -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-[var(--card-border)]">
+            <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3">
+              <div class="text-xs text-[var(--muted-foreground)]" data-i18n="tr_total_troops">إجمالي الجنود</div>
+              <div id="troopTotalCount" class="text-lg font-black tabular-nums mt-0.5">0</div>
+            </div>
+            <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3">
+              <div class="text-xs text-[var(--muted-foreground)]" data-i18n="tr_total_might">القوة المكتسبة (Might)</div>
+              <div id="troopTotalMight" class="text-lg font-black text-[var(--success)] tabular-nums mt-0.5">0</div>
+            </div>
+            <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3">
+              <div class="text-xs text-[var(--muted-foreground)]" data-i18n="tr_total_time">الوقت الفعلي التقديري</div>
+              <div id="troopTotalTime" class="text-base sm:text-lg font-black text-[var(--primary)] tabular-nums mt-0.5" dir="ltr">0d 00h 00m</div>
+            </div>
+            <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3">
+              <div class="text-xs text-[var(--muted-foreground)]" data-i18n="tr_best_time_lbl">أفضل وقت للتدريب</div>
+              <div class="text-xs font-bold mt-1 text-[var(--foreground)]" data-i18n="tr_best_time_val">أثناء تحدي 24 ساعة أو حدث الجحيم</div>
+            </div>
+          </div>
+
+          <!-- Resource Breakdown -->
+          <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <h3 class="text-xs font-extrabold" data-i18n="tr_rss_title">الموارد التقديرية المطلوبة (الأساسية)</h3>
+              <span class="text-xs text-[var(--muted-foreground)]" data-i18n="tr_rss_note">الأرقام تقريبية وتختلف قليلاً حسب البحوث</span>
+            </div>
+            <div id="troopResourcesGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Monster Hunting Guide -->
+      <section id="tab-monsters" class="tab-panel space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold" data-i18n="m_title">دليل صائد الوحوش (أفضل فرق F2P مجانية)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]" data-i18n="m_sub">ابحث باسم الوحش بالعربي أو الإنجليزي لمعرفة نقطة ضعفه وتشكيلة الأبطال المناسبة</p>
+            </div>
+            <input id="monsterSearch" type="search" placeholder="ابحث عن وحش... مثل Frostwing أو جريفن"
+                   class="w-full sm:w-64 rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-mfilter="all" data-i18n="filter_all" class="mfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">الكل</button>
+            <button type="button" data-mfilter="physical" data-i18n="m_filter_phys" class="mfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">⚔️ استخدم ضرر جسدي (Physical)</button>
+            <button type="button" data-mfilter="magic" data-i18n="m_filter_mag" class="mfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-[var(--border)] text-[var(--muted-foreground)] cursor-pointer">✨ استخدم ضرر سحري (Magic)</button>
+          </div>
+
+          <div id="monstersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: Battle Counters & Phalanx -->
+      <section id="tab-counters" class="tab-panel space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold" data-i18n="c_title">دليل المضادات القتالية والمصفوفات</h2>
+            <p class="text-xs text-[var(--muted-foreground)]" data-i18n="c_sub">اختر نوع الجيش الغالب عند العدو لتعرف فوراً بأي نوع ومصفوفة تهجم</p>
+          </div>
+
+          <!-- Interactive Triangle Selector -->
+          <div class="grid grid-cols-3 gap-2.5">
+            <button type="button" data-enemy="infantry" class="enemy-btn p-3 sm:p-4 rounded-2xl border-2 border-[var(--primary)] bg-[var(--content)] text-center transition cursor-pointer">
+              <div class="text-2xl mb-1">🛡️</div>
+              <div class="text-xs sm:text-sm font-extrabold" data-i18n="c_enemy_inf">العدو: مشاة</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Infantry</div>
+            </button>
+            <button type="button" data-enemy="ranged" class="enemy-btn p-3 sm:p-4 rounded-2xl border border-[var(--border)] bg-[var(--content)] text-center transition cursor-pointer hover:border-[var(--primary)]">
+              <div class="text-2xl mb-1">🏹</div>
+              <div class="text-xs sm:text-sm font-extrabold" data-i18n="c_enemy_rng">العدو: رماة</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Ranged</div>
+            </button>
+            <button type="button" data-enemy="cavalry" class="enemy-btn p-3 sm:p-4 rounded-2xl border border-[var(--border)] bg-[var(--content)] text-center transition cursor-pointer hover:border-[var(--primary)]">
+              <div class="text-2xl mb-1">🐎</div>
+              <div class="text-xs sm:text-sm font-extrabold" data-i18n="c_enemy_cav">العدو: فرسان</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Cavalry</div>
+            </button>
+          </div>
+
+          <!-- Counter Result Card -->
+          <div id="counterResult" class="rounded-2xl bg-[var(--content)] border border-[var(--card-border)] p-4 sm:p-5 space-y-3"></div>
+
+          <!-- Quick Reference SVG Triangle -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-4 flex flex-col items-center justify-center">
+              <h3 class="text-xs font-extrabold mb-2" data-i18n="c_golden_rule">القاعدة الذهبية للمواجهات</h3>
+              <svg viewBox="0 0 300 205" class="w-full max-w-[280px] h-auto" aria-label="Counter Triangle">
+                <defs>
+                  <marker id="arrowGold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/>
+                  </marker>
+                </defs>
+                <!-- Arrows -->
+                <line x1="125" y1="48" x2="72" y2="140" stroke="var(--primary)" stroke-width="2.5" marker-end="url(#arrowGold)" />
+                <line x1="95" y1="168" x2="205" y2="168" stroke="var(--primary)" stroke-width="2.5" marker-end="url(#arrowGold)" />
+                <line x1="228" y1="140" x2="175" y2="48" stroke="var(--primary)" stroke-width="2.5" marker-end="url(#arrowGold)" />
+
+                <text class="svg-beats" x="72" y="92" font-size="12" font-weight="700" fill="var(--muted-foreground)" text-anchor="middle">يهزم</text>
+                <text class="svg-beats" x="150" y="158" font-size="12" font-weight="700" fill="var(--muted-foreground)" text-anchor="middle">يهزم</text>
+                <text class="svg-beats" x="228" y="92" font-size="12" font-weight="700" fill="var(--muted-foreground)" text-anchor="middle">يهزم</text>
+
+                <!-- Nodes -->
+                <g transform="translate(150, 32)">
+                  <rect x="-48" y="-20" width="96" height="38" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+                  <text id="svgNodeInf" x="0" y="4" font-size="12.5" font-weight="800" fill="var(--foreground)" text-anchor="middle">🛡️ مشاة</text>
+                </g>
+                <g transform="translate(56, 168)">
+                  <rect x="-46" y="-20" width="92" height="38" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+                  <text id="svgNodeRng" x="0" y="4" font-size="12.5" font-weight="800" fill="var(--foreground)" text-anchor="middle">🏹 رماة</text>
+                </g>
+                <g transform="translate(244, 168)">
+                  <rect x="-46" y="-20" width="92" height="38" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+                  <text id="svgNodeCav" x="0" y="4" font-size="12.5" font-weight="800" fill="var(--foreground)" text-anchor="middle">🐎 فرسان</text>
+                </g>
+              </svg>
+            </div>
+
+            <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-4 space-y-2.5 text-xs">
+              <h3 class="font-extrabold text-[var(--foreground)]" data-i18n="c_tips_title">نصائح ذهبية قبل أي هجوم</h3>
+              <ul id="battleTipsList" class="space-y-2 text-[var(--muted-foreground)] leading-relaxed list-disc list-inside"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: Shield Timer & Daily Checklist -->
+      <section id="tab-daily" class="tab-panel space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Shield Countdown -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-sm sm:text-base font-extrabold" data-i18n="d_shield_title">مؤقت الدرع (Shield Timer)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]" data-i18n="d_shield_sub">سجّل وقت تفعيل درعك لتتذكر متى ينتهي حتى بعد إغلاق الصفحة</p>
+            </div>
+
+            <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-4 text-center space-y-1">
+              <div id="shieldCountdownDisplay" class="text-2xl sm:text-3xl font-black tabular-nums text-[var(--primary)]" dir="ltr">00:00:00</div>
+              <div id="shieldEndsAtText" class="text-xs text-[var(--muted-foreground)]">اختر مدة الدرع لبدء العد التنازلي</div>
+            </div>
+
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
+              <button type="button" data-shield="4" data-i18n="sh_4" class="shield-start-btn py-2 px-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-bold hover:border-[var(--primary)] cursor-pointer">4 ساعات</button>
+              <button type="button" data-shield="8" data-i18n="sh_8" class="shield-start-btn py-2 px-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-bold hover:border-[var(--primary)] cursor-pointer">8 ساعات</button>
+              <button type="button" data-shield="24" data-i18n="sh_24" class="shield-start-btn py-2 px-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-bold hover:border-[var(--primary)] cursor-pointer">24 ساعة</button>
+              <button type="button" data-shield="72" data-i18n="sh_72" class="shield-start-btn py-2 px-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-bold hover:border-[var(--primary)] cursor-pointer">3 أيام</button>
+              <button type="button" data-shield="168" data-i18n="sh_168" class="shield-start-btn py-2 px-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-bold hover:border-[var(--primary)] cursor-pointer">7 أيام</button>
+            </div>
+
+            <button id="stopShieldBtn" type="button" data-i18n="d_stop_shield" class="w-full py-2 rounded-xl border border-[var(--border)] text-xs font-bold text-[var(--muted-foreground)] hover:text-[var(--error)] hover:border-[var(--error)] transition cursor-pointer">
+              إيقاف وإلغاء المؤقت
+            </button>
+          </div>
+
+          <!-- Daily Checklist -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold" data-i18n="d_daily_title">المهام اليومية في لوردس</h2>
+                <p id="dailyProgressText" class="text-xs text-[var(--muted-foreground)]">أنجزت 0 من 0 مهام</p>
+              </div>
+              <button id="resetDailyBtn" type="button" data-i18n="btn_reset" class="text-xs px-2.5 py-1 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+                إعادة ضبط
+              </button>
+            </div>
+
+            <div class="w-full h-2 rounded-full bg-[var(--content)] overflow-hidden">
+              <div id="dailyProgressBar" class="h-full transition-all duration-300 rounded-full" style="width: 0%; background: var(--success);"></div>
+            </div>
+
+            <ul id="dailyChecklist" class="space-y-2 pt-1"></ul>
+          </div>
+        </div>
+
+        <!-- F2P Quick Roadmap Card -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-extrabold" data-i18n="d_f2p_title">نصائح ذهبية للنمو السريع (F2P)</h3>
+          <div id="f2pRoadmapGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer with Shining Mariem22 & WhatsApp -->
+    <footer class="pt-3">
+      <div class="mariem-crest rounded-2xl px-5 py-7 sm:py-8 text-center">
+        <!-- Decorative SVG sparkles around Mariem22 -->
+        <svg class="sparkle w-5 h-5 top-4 right-8" viewBox="0 0 24 24" fill="#ffe58f" aria-hidden="true">
+          <path d="M12 1l2.4 8.1L22.5 12l-8.1 2.4L12 22.5l-2.4-8.1L1.5 12l8.1-2.9L12 1z"/>
+        </svg>
+        <svg class="sparkle w-4 h-4 top-6 left-10" viewBox="0 0 24 24" fill="#fff1b8" aria-hidden="true">
+          <path d="M12 1l2.4 8.1L22.5 12l-8.1 2.4L12 22.5l-2.4-8.1L1.5 12l8.1-2.9L12 1z"/>
+        </svg>
+        <svg class="sparkle w-3.5 h-3.5 bottom-5 right-16" viewBox="0 0 24 24" fill="#ffd666" aria-hidden="true">
+          <path d="M12 1l2.4 8.1L22.5 12l-8.1 2.4L12 22.5l-2.4-8.1L1.5 12l8.1-2.9L12 1z"/>
+        </svg>
+        <svg class="sparkle w-4 h-4 bottom-6 left-16" viewBox="0 0 24 24" fill="#ffe58f" aria-hidden="true">
+          <path d="M12 1l2.4 8.1L22.5 12l-8.1 2.4L12 22.5l-2.4-8.1L1.5 12l8.1-2.9L12 1z"/>
+        </svg>
+
+        <div class="relative z-10 space-y-4">
+          <p class="text-xs font-semibold tracking-wide" style="color: #e6d5b8;" data-i18n="footer_tagline">
+            تم التصميم بكل حب لمجتمع ومعجبي لعبة لوردس موبايل 👑
+          </p>
+
+          <!-- Shining Name: Mariem22 -->
+          <div class="flex items-center justify-center gap-2.5 flex-wrap">
+            <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="#ffd54f" style="filter: drop-shadow(0 0 8px rgba(255,213,79,0.7));" aria-hidden="true">
+              <path d="M3 18h18l-2-10-4.5 4L12 5l-2.5 7L5 8l-2 10z"/>
+            </svg>
+            <span class="mariem-shine-text text-3xl sm:text-4xl md:text-5xl select-all" dir="ltr">
+              Mariem22
+            </span>
+            <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="#ffd54f" style="filter: drop-shadow(0 0 8px rgba(255,213,79,0.7));" aria-hidden="true">
+              <path d="M3 18h18l-2-10-4.5 4L12 5l-2.5 7L5 8l-2 10z"/>
+            </svg>
+          </div>
+
+          <div class="h-px w-40 mx-auto" style="background: linear-gradient(90deg, transparent, rgba(255,213,79,0.75), transparent);"></div>
+
+          <!-- WhatsApp Contact -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <a href="https://wa.me/21620197176" target="_blank" rel="noopener noreferrer"
+               class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full text-sm font-extrabold transition transform hover:scale-105 active:scale-95"
+               style="background: linear-gradient(135deg, #20b858, #128c41); color: #ffffff; box-shadow: 0 6px 20px rgba(32,184,88,0.4);">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.83-.11-.42-.13-.96-.31-1.66-.61-2.92-1.26-4.82-4.21-4.97-4.4-.15-.2-1.19-1.58-1.19-3.01 0-1.43.75-2.14 1.02-2.43.27-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.65.49.24.58.82 2 .89 2.14.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.3-.13.6.17.29.75 1.24 1.62 2.01 1.11.99 2.05 1.3 2.34 1.44.29.15.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.65-.15.27.1 1.7.8 1.99.95.29.15.49.22.56.34.07.12.07.7-.17 1.38z"/>
+              </svg>
+              <span data-i18n="footer_wa">تواصل عبر واتساب:</span>
+              <span dir="ltr" class="font-mono tracking-wide">+21620197176</span>
+            </a>
+
+            <button id="copyWhatsappBtn" type="button"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full text-xs font-bold transition hover:opacity-90 cursor-pointer"
+                    style="background: rgba(255, 213, 79, 0.14); color: #ffe58f; border: 1px solid rgba(255, 213, 79, 0.4);">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span data-i18n="btn_copy_num">نسخ الرقم</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full text-xs font-bold shadow-lg opacity-0 pointer-events-none translate-y-2"
+       style="background: var(--primary); color: var(--primary-foreground);">
+  </div>
+
+  <script>
+    // ---------- Storage Keys ----------
+    const LS_KEYS = {
+      lang: "lm_mariem22_lang_v1",
+      speedups: "lm_mariem22_speedups_v1",
+      goal: "lm_mariem22_goal_v1",
+      shieldEnd: "lm_mariem22_shield_end_v1",
+      daily: "lm_mariem22_daily_v1",
+      troops: "lm_mariem22_troops_v1"
+    };
+
+    // ---------- Bilingual Dictionary ----------
+    const I18N = {
+      ar: {
+        doc_title: "مساعد لوردس موبايل | Mariem22",
+        app_title: "مساعد لوردس موبايل الشامل",
+        app_subtitle: "أدوات سريعة وحاسبات دقيقة لتسهيل اللعب على كل معجبي Lords Mobile",
+        lang_btn: "English",
+        nav_aria: "أقسام التطبيق",
+        tab_speedups: "المسارعات",
+        tab_troops: "الجيش والتدريب",
+        tab_monsters: "صائد الوحوش",
+        tab_counters: "المضادات والتشكيل",
+        tab_daily: "الدرع والمهام",
+        sp_total_title: "إجمالي المسارعات",
+        btn_clear: "تصفير",
+        btn_clear_rows: "مسح",
+        btn_reset: "إعادة ضبط",
+        sp_hours_label: "ساعات",
+        sp_gems_label: "تعادل تقريبي",
+        sp_goal_title: "مقارنة مع هدف (بناء / بحث)",
+        optional: "اختياري",
+        lbl_days: "أيام",
+        lbl_hours: "ساعات",
+        lbl_minutes: "دقائق",
+        sp_sample_btn: "تجربة أرقام جاهزة",
+        sp_input_title: "أدخل مسارعات حقيبتك",
+        sp_input_sub: "يتم الحفظ تلقائياً في متصفحك لسهولة الرجوع إليها",
+        filter_all: "الكل",
+        sp_filter_short: "دقائق",
+        sp_filter_long: "ساعات وأيام",
+        tr_title: "حاسبة تدريب الجيش والقوة (T1 – T4)",
+        tr_sub: "احسب القوة المكتسبة، الموارد المطلوبة، والوقت الفعلي بعد سرعة التدريب",
+        tr_t5_note: "معلومة: T5 = 48 قوة للوحدة (يحتاج Lunite للترقية)",
+        tr_boost_label: "سرعة التدريب الإضافية (%)",
+        tr_subsidy_label: "تخفيض التكلفة / الدعم (%)",
+        tr_add_row: "+ إضافة صف تدريب",
+        tr_total_troops: "إجمالي الجنود",
+        tr_total_might: "القوة المكتسبة (Might)",
+        tr_total_time: "الوقت الفعلي التقديري",
+        tr_best_time_lbl: "أفضل وقت للتدريب",
+        tr_best_time_val: "أثناء تحدي 24 ساعة أو حدث الجحيم",
+        tr_rss_title: "الموارد التقديرية المطلوبة (الأساسية)",
+        tr_rss_note: "الأرقام تقريبية وتختلف قليلاً حسب البحوث",
+        m_title: "دليل صائد الوحوش (أفضل فرق F2P مجانية)",
+        m_sub: "ابحث باسم الوحش بالعربي أو الإنجليزي لمعرفة نقطة ضعفه وتشكيلة الأبطال المناسبة",
+        m_search_ph: "ابحث عن وحش... مثل Frostwing أو جريفن",
+        m_filter_phys: "⚔️ استخدم ضرر جسدي (Physical)",
+        m_filter_mag: "✨ استخدم ضرر سحري (Magic)",
+        m_badge_phys: "⚔️ ضرر جسدي (Physical)",
+        m_badge_mag: "✨ ضرر سحري (Magic)",
+        m_f2p_lbl: "أفضل تشكيلة مجانية (F2P):",
+        m_empty: "لا توجد نتائج مطابقة لبحثك.",
+        c_title: "دليل المضادات القتالية والمصفوفات",
+        c_sub: "اختر نوع الجيش الغالب عند العدو لتعرف فوراً بأي نوع ومصفوفة تهجم",
+        c_enemy_inf: "العدو: مشاة",
+        c_enemy_rng: "العدو: رماة",
+        c_enemy_cav: "العدو: فرسان",
+        c_best_counter_lbl: "أفضل هجوم مضاد",
+        c_phalanx_lbl: "المصفوفة الموصى بها",
+        c_golden_rule: "القاعدة الذهبية للمواجهات",
+        c_tips_title: "نصائح ذهبية قبل أي هجوم",
+        svg_beats: "يهزم",
+        svg_inf: "🛡️ مشاة",
+        svg_rng: "🏹 رماة",
+        svg_cav: "🐎 فرسان",
+        d_shield_title: "مؤقت الدرع (Shield Timer)",
+        d_shield_sub: "سجّل وقت تفعيل درعك لتتذكر متى ينتهي حتى بعد إغلاق الصفحة",
+        sh_4: "4 ساعات",
+        sh_8: "8 ساعات",
+        sh_24: "24 ساعة",
+        sh_72: "3 أيام",
+        sh_168: "7 أيام",
+        d_stop_shield: "إيقاف وإلغاء المؤقت",
+        d_daily_title: "المهام اليومية في لوردس",
+        d_f2p_title: "نصائح ذهبية للنمو السريع (F2P)",
+        footer_tagline: "تم التصميم بكل حب لمجتمع ومعجبي لعبة لوردس موبايل 👑",
+        footer_wa: "تواصل عبر واتساب:",
+        btn_copy_num: "نسخ الرقم",
+        shield_off_hdr: "الدرع: غير مفعّل",
+        shield_on_hdr: "الدرع:",
+        shield_off_txt: "لا يوجد درع مفعّل حالياً — اختر مدة الدرع أعلاه",
+        qty_ph: "العدد",
+        remove_row_title: "حذف الصف",
+        toast_lang: "تم التحويل إلى العربية",
+        toast_sp_cleared: "تم تصفير جميع المسارعات",
+        toast_sp_sample: "تم تحميل مثال جاهز للحاسبة",
+        toast_tr_cleared: "تم مسح خطة التدريب",
+        toast_sh_started: "تم تشغيل مؤقت الدرع لمدة ",
+        toast_sh_stopped: "تم إيقاف مؤقت الدرع",
+        toast_daily_reset: "تمت إعادة ضبط قائمة المهام اليومية",
+        toast_copied: "تم نسخ رقم الواتساب: ",
+        gem_unit: "جوهرة",
+        total_mins_fmt: (n) => `${n.toLocaleString("en-US")} دقيقة إجمالية`,
+        goal_empty: "أدخل وقت الهدف لمعرفة هل تكفي مسارعاتك.",
+        goal_done: (pct, diff) => `ممتاز! حققت ${pct}% — لديك فائض ${diff}`,
+        goal_left: (pct, diff) => `تمت تغطية ${pct}% — ينقصك ${diff}`,
+        daily_progress: (done, total, pct) => `أنجزت ${done} من ${total} مهام (${pct}%)`,
+        shield_ends: (d) => `ينتهي الساعة ${d.toLocaleTimeString("ar-TN", { hour: "2-digit", minute: "2-digit" })} يوم ${d.toLocaleDateString("ar-TN")}`,
+        troop_types: { infantry: "🛡️ مشاة", ranged: "🏹 رماة", cavalry: "🐎 فرسان", siege: "🧱 آلات حصار" },
+        rss_labels: { food: "🌾 طعام", stone: "🪨 حجر", timber: "🪵 خشب", ore: "⛏️ خام", gold: "💰 ذهب" },
+        battle_tips: [
+          ['التجسس أولاً:', 'تأكد من خط المواجهة (Frontline) لدى العدو، لا تعتمد فقط على إجمالي الجنود.'],
+          ['حاجز العزل (Buffer):', 'أضف دائماً 4 إلى 8 جنود من كل نوع آخر مع هجومك الفردي (Blast) لتقليل الخسائر.'],
+          ['عتاد الحرب والمواهب:', 'لا تنسَ تبديل العتاد والمواهب (Talents) من الاقتصاد إلى الحرب قبل الإطلاق!'],
+          ['حماية القائد:', 'إذا كان هناك حشد (Rally) ضدك، أرسل قائدك للمأوى (Shelter) مع جندي واحد T1 أو أخفه في حشد وهمي.']
+        ],
+        f2p_cards: [
+          { title: "🏰 تطوير المباني", text: "ابنِ قلعتك إلى 25 بأسرع وقت، واحرص على تطوير منزل (Manor) لزيادة سرعة التدريب والمشافي لحماية جيشك." },
+          { title: "💎 الجواهر والأبطال", text: "أعطِ الأولوية لإيصال الكنز (Treasure Trove) للمستوى 9 وبطل المحتال (Trickster) للذهبي لزيادة سرعة البحث." },
+          { title: "🎁 هدايا التحالف", text: "انضم لتحالف نشط يصطاد الوحوش يومياً؛ الصناديق اليومية هي أسرع مصدر للمسارعات والموارد المجانية." }
+        ]
+      },
+      en: {
+        doc_title: "Lords Mobile Helper | Mariem22",
+        app_title: "Lords Mobile Companion",
+        app_subtitle: "Fast tools & accurate calculators to make Lords Mobile easier for every fan",
+        lang_btn: "العربية",
+        nav_aria: "App sections",
+        tab_speedups: "Speedups",
+        tab_troops: "Troops & Training",
+        tab_monsters: "Monster Hunt",
+        tab_counters: "Counters & Phalanx",
+        tab_daily: "Shield & Daily",
+        sp_total_title: "Total Speedups",
+        btn_clear: "Clear",
+        btn_clear_rows: "Clear",
+        btn_reset: "Reset",
+        sp_hours_label: "Hours",
+        sp_gems_label: "Approx. Value",
+        sp_goal_title: "Compare with Goal (Build / Research)",
+        optional: "Optional",
+        lbl_days: "Days",
+        lbl_hours: "Hours",
+        lbl_minutes: "Minutes",
+        sp_sample_btn: "Load Sample Numbers",
+        sp_input_title: "Enter Your Bag Speedups",
+        sp_input_sub: "Automatically saved in your browser for quick access",
+        filter_all: "All",
+        sp_filter_short: "Minutes",
+        sp_filter_long: "Hours & Days",
+        tr_title: "Troop Training & Might Calculator (T1 – T4)",
+        tr_sub: "Calculate Might gained, estimated resources, and real training time with your boost",
+        tr_t5_note: "Note: T5 = 48 Might per troop (requires Lunite upgrade)",
+        tr_boost_label: "Training Speed Boost (%)",
+        tr_subsidy_label: "Cost Subsidy (%)",
+        tr_add_row: "+ Add Training Row",
+        tr_total_troops: "Total Troops",
+        tr_total_might: "Might Gained",
+        tr_total_time: "Est. Actual Time",
+        tr_best_time_lbl: "Best Time to Train",
+        tr_best_time_val: "During 24h Challenge or Hell Events",
+        tr_rss_title: "Estimated Base Resources Required",
+        tr_rss_note: "Values are approximate and vary slightly with research",
+        m_title: "Monster Hunting Guide (Best F2P Lineups)",
+        m_sub: "Search by monster name to see its weakness and recommended F2P hero team",
+        m_search_ph: "Search monster... e.g. Frostwing or Saberfang",
+        m_filter_phys: "⚔️ Use Physical Damage",
+        m_filter_mag: "✨ Use Magic Damage",
+        m_badge_phys: "⚔️ Physical DMG",
+        m_badge_mag: "✨ Magic DMG",
+        m_f2p_lbl: "Best F2P Lineup:",
+        m_empty: "No monsters match your search.",
+        c_title: "Battle Counters & Phalanx Guide",
+        c_sub: "Select the enemy's dominant troop type to see the best counter and formation",
+        c_enemy_inf: "Enemy: Infantry",
+        c_enemy_rng: "Enemy: Ranged",
+        c_enemy_cav: "Enemy: Cavalry",
+        c_best_counter_lbl: "Best Counter Attack",
+        c_phalanx_lbl: "Recommended Formation",
+        c_golden_rule: "Golden Rule of Combat",
+        c_tips_title: "Key Tips Before Any Attack",
+        svg_beats: "beats",
+        svg_inf: "🛡️ Inf",
+        svg_rng: "🏹 Ranged",
+        svg_cav: "🐎 Cav",
+        d_shield_title: "Shield Timer",
+        d_shield_sub: "Track when your shield expires — persists even after closing the page",
+        sh_4: "4 Hours",
+        sh_8: "8 Hours",
+        sh_24: "24 Hours",
+        sh_72: "3 Days",
+        sh_168: "7 Days",
+        d_stop_shield: "Stop & Clear Timer",
+        d_daily_title: "Lords Daily Checklist",
+        d_f2p_title: "Quick F2P Growth Tips",
+        footer_tagline: "Crafted with love for the Lords Mobile community & fans 👑",
+        footer_wa: "Chat on WhatsApp:",
+        btn_copy_num: "Copy Number",
+        shield_off_hdr: "Shield: Off",
+        shield_on_hdr: "Shield:",
+        shield_off_txt: "No active shield — select a shield duration above",
+        qty_ph: "Qty",
+        remove_row_title: "Remove row",
+        toast_lang: "Switched to English",
+        toast_sp_cleared: "All speedups cleared",
+        toast_sp_sample: "Sample speedup numbers loaded",
+        toast_tr_cleared: "Training plan cleared",
+        toast_sh_started: "Shield timer started for ",
+        toast_sh_stopped: "Shield timer stopped",
+        toast_daily_reset: "Daily checklist reset",
+        toast_copied: "WhatsApp number copied: ",
+        gem_unit: "Gems",
+        total_mins_fmt: (n) => `${n.toLocaleString("en-US")} total minutes`,
+        goal_empty: "Enter a goal time to see if your speedups are enough.",
+        goal_done: (pct, diff) => `Awesome! ${pct}% covered — surplus of ${diff}`,
+        goal_left: (pct, diff) => `${pct}% covered — missing ${diff}`,
+        daily_progress: (done, total, pct) => `Completed ${done} of ${total} tasks (${pct}%)`,
+        shield_ends: (d) => `Ends at ${d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })} on ${d.toLocaleDateString("en-US")}`,
+        troop_types: { infantry: "🛡️ Infantry", ranged: "🏹 Ranged", cavalry: "🐎 Cavalry", siege: "🧱 Siege" },
+        rss_labels: { food: "🌾 Food", stone: "🪨 Stone", timber: "🪵 Timber", ore: "⛏️ Ore", gold: "💰 Gold" },
+        battle_tips: [
+          ['Scout first:', "Check the enemy's frontline formation, not just their total troop count."],
+          ['Send buffers:', 'Always include 4–8 troops of the other two types with a single-type Blast to reduce losses.'],
+          ['War gear & talents:', 'Remember to switch gear and talents from Economy to War before launching!'],
+          ['Protect your leader:', 'If facing a Rally, shelter your leader with 1 T1 troop or hide in a fake rally.']
+        ],
+        f2p_cards: [
+          { title: "🏰 Building Priority", text: "Rush Castle 25, then balance Manors for training speed and Infirmaries to keep your troops safe." },
+          { title: "💎 Gems & Heroes", text: "Prioritize Treasure Trove Lv. 9 and push Trickster to Gold early for faster research speed." },
+          { title: "🎁 Guild Gifts", text: "Join an active monster-hunting guild; daily gift boxes are the fastest free source of speedups & resources." }
+        ]
+      }
+    };
+
+    let currentLang = localStorage.getItem(LS_KEYS.lang) === "en" ? "en" : "ar";
+    const t = () => I18N[currentLang];
+
+    // ---------- Helper Utilities ----------
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0", "translate-y-2");
+      el.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        el.classList.remove("opacity-100", "translate-y-0");
+        el.classList.add("opacity-0", "translate-y-2");
+      }, 2200);
+    }
+
+    function formatShortNum(n) {
+      if (n >= 1e9) return (n / 1e9).toFixed(2).replace(/\.00$/, "") + "B";
+      if (n >= 1e6) return (n / 1e6).toFixed(2).replace(/\.00$/, "") + "M";
+      if (n >= 1e3) return (n / 1e3).toFixed(1).replace(/\.0$/, "") + "K";
+      return Math.round(n).toLocaleString("en-US");
+    }
+
+    function formatDurationMinutes(totalMins) {
+      const mins = Math.max(0, Math.round(totalMins));
+      const d = Math.floor(mins / 1440);
+      const h = Math.floor((mins % 1440) / 60);
+      const m = mins % 60;
+      return `${d}d ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m`;
+    }
+
+    function formatDurationSeconds(totalSecs) {
+      const s = Math.max(0, Math.round(totalSecs));
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      return `${d}d ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m`;
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    // ---------- Tabs ----------
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle("bg-[var(--primary)]", active);
+        btn.classList.toggle("text-[var(--primary-foreground)]", active);
+        btn.classList.toggle("text-[var(--muted-foreground)]", !active);
+      });
+      document.querySelectorAll(".tab-panel").forEach(p => {
+        p.classList.toggle("active", p.id === `tab-${tabId}`);
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById("headerShieldBtn").addEventListener("click", () => switchTab("daily"));
+
+    // ---------- TAB 1: Speedup Calculator ----------
+    const SPEEDUP_DEFS = [
+      { id: "m1", ar: "1 دقيقة", en: "1 min", mins: 1, cat: "short" },
+      { id: "m3", ar: "3 دقائق", en: "3 min", mins: 3, cat: "short" },
+      { id: "m5", ar: "5 دقائق", en: "5 min", mins: 5, cat: "short" },
+      { id: "m10", ar: "10 دقائق", en: "10 min", mins: 10, cat: "short" },
+      { id: "m15", ar: "15 دقيقة", en: "15 min", mins: 15, cat: "short" },
+      { id: "m30", ar: "30 دقيقة", en: "30 min", mins: 30, cat: "short" },
+      { id: "h1", ar: "60 دقيقة", en: "60 min", mins: 60, cat: "long" },
+      { id: "h3", ar: "3 ساعات", en: "3 hr", mins: 180, cat: "long" },
+      { id: "h8", ar: "8 ساعات", en: "8 hr", mins: 480, cat: "long" },
+      { id: "h15", ar: "15 ساعة", en: "15 hr", mins: 900, cat: "long" },
+      { id: "h24", ar: "24 ساعة", en: "24 hr", mins: 1440, cat: "long" },
+      { id: "d3", ar: "3 أيام", en: "3 days", mins: 4320, cat: "long" },
+      { id: "d7", ar: "7 أيام", en: "7 days", mins: 10080, cat: "long" },
+      { id: "d30", ar: "30 يوماً", en: "30 days", mins: 43200, cat: "long" }
+    ];
+
+    let speedupState = loadJSON(LS_KEYS.speedups, {});
+    let currentSpCat = "all";
+
+    function estimateGemsForMinutes(mins) {
+      if (mins <= 0) return 0;
+      return Math.round((mins / 1440) * 1500);
+    }
+
+    function renderSpeedupInputs() {
+      const grid = document.getElementById("speedupInputsGrid");
+      grid.innerHTML = "";
+      SPEEDUP_DEFS.filter(d => currentSpCat === "all" || d.cat === currentSpCat).forEach(def => {
+        const val = Number(speedupState[def.id] || 0);
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-[var(--card-border)] bg-[var(--content)] p-2.5 space-y-1.5";
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs gap-1">
+            <span class="font-bold text-[var(--foreground)]">${def[currentLang]}</span>
+            <span class="text-[var(--muted-foreground)] tabular-nums" dir="ltr" id="sub-${def.id}">${formatDurationMinutes(val * def.mins).replace(/ 00m$/, "")}</span>
+          </div>
+          <input type="number" min="0" inputmode="numeric" data-spid="${def.id}" value="${val > 0 ? val : ""}" placeholder="0"
+                 class="sp-input w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-1.5 text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+        `;
+        grid.appendChild(card);
+      });
+
+      grid.querySelectorAll(".sp-input").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const id = inp.dataset.spid;
+          const v = Math.max(0, parseInt(inp.value || "0", 10) || 0);
+          speedupState[id] = v;
+          saveJSON(LS_KEYS.speedups, speedupState);
+          const def = SPEEDUP_DEFS.find(x => x.id === id);
+          const sub = document.getElementById(`sub-${id}`);
+          if (sub) sub.textContent = formatDurationMinutes(v * def.mins).replace(/ 00m$/, "");
+          updateSpeedupSummary();
+        });
+      });
+    }
+
+    function updateSpeedupSummary() {
+      const tr = t();
+      const totalMins = SPEEDUP_DEFS.reduce((sum, def) => sum + (Number(speedupState[def.id] || 0) * def.mins), 0);
+      document.getElementById("speedupTotalFormatted").textContent = formatDurationMinutes(totalMins);
+      document.getElementById("speedupTotalDetail").textContent = tr.total_mins_fmt(totalMins);
+      document.getElementById("speedupTotalHours").textContent = (totalMins / 60).toFixed(1).replace(/\.0$/, "");
+      document.getElementById("speedupGemEstimate").textContent = `${formatShortNum(estimateGemsForMinutes(totalMins))} ${tr.gem_unit}`;
+
+      const gd = Math.max(0, parseInt(document.getElementById("goalDays").value || "0", 10) || 0);
+      const gh = Math.max(0, parseInt(document.getElementById("goalHours").value || "0", 10) || 0);
+      const gm = Math.max(0, parseInt(document.getElementById("goalMinutes").value || "0", 10) || 0);
+      saveJSON(LS_KEYS.goal, { gd, gh, gm });
+
+      const goalMins = gd * 1440 + gh * 60 + gm;
+      const bar = document.getElementById("goalProgressBar");
+      const status = document.getElementById("goalStatusText");
+
+      if (goalMins <= 0) {
+        bar.style.width = "0%";
+        status.textContent = tr.goal_empty;
+        status.style.color = "var(--muted-foreground)";
+        return;
+      }
+
+      const pct = Math.min(100, Math.round((totalMins / goalMins) * 100));
+      bar.style.width = `${pct}%`;
+
+      if (totalMins >= goalMins) {
+        bar.style.background = "var(--success)";
+        status.textContent = tr.goal_done(pct, formatDurationMinutes(totalMins - goalMins));
+        status.style.color = "var(--success)";
+      } else {
+        bar.style.background = "var(--primary)";
+        status.textContent = tr.goal_left(pct, formatDurationMinutes(goalMins - totalMins));
+        status.style.color = "var(--foreground)";
+      }
+    }
+
+    document.querySelectorAll(".spcat-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentSpCat = btn.dataset.spcat;
+        document.querySelectorAll(".spcat-btn").forEach(b => {
+          const active = b === btn;
+          b.classList.toggle("bg-[var(--primary)]", active);
+          b.classList.toggle("text-[var(--primary-foreground)]", active);
+          b.classList.toggle("border", !active);
+          b.classList.toggle("border-[var(--border)]", !active);
+          b.classList.toggle("text-[var(--muted-foreground)]", !active);
+        });
+        renderSpeedupInputs();
+      });
+    });
+
+    ["goalDays", "goalHours", "goalMinutes"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateSpeedupSummary);
+    });
+
+    document.getElementById("clearSpeedupsBtn").addEventListener("click", () => {
+      speedupState = {};
+      saveJSON(LS_KEYS.speedups, speedupState);
+      renderSpeedupInputs();
+      updateSpeedupSummary();
+      showToast(t().toast_sp_cleared);
+    });
+
+    document.getElementById("sampleSpeedupsBtn").addEventListener("click", () => {
+      speedupState = { m5: 40, m15: 25, m30: 15, h1: 30, h3: 14, h8: 6, h15: 3, h24: 2, d3: 1 };
+      saveJSON(LS_KEYS.speedups, speedupState);
+      renderSpeedupInputs();
+      updateSpeedupSummary();
+      showToast(t().toast_sp_sample);
+    });
+
+    const savedGoal = loadJSON(LS_KEYS.goal, null);
+    if (savedGoal) {
+      document.getElementById("goalDays").value = savedGoal.gd ?? 7;
+      document.getElementById("goalHours").value = savedGoal.gh ?? 0;
+      document.getElementById("goalMinutes").value = savedGoal.gm ?? 0;
+    }
+
+    // ---------- TAB 2: Troop Training Calculator ----------
+    const TROOP_DATA = {
+      T1: {
+        name: "T1", might: 2, baseSec: 15,
+        rss: {
+          infantry: { food: 50, stone: 50, timber: 0, ore: 50, gold: 0 },
+          ranged:   { food: 50, stone: 0, timber: 50, ore: 50, gold: 0 },
+          cavalry:  { food: 50, stone: 50, timber: 50, ore: 0, gold: 0 },
+          siege:    { food: 0, stone: 50, timber: 50, ore: 50, gold: 0 }
+        }
+      },
+      T2: {
+        name: "T2", might: 8, baseSec: 30,
+        rss: {
+          infantry: { food: 100, stone: 100, timber: 0, ore: 100, gold: 0 },
+          ranged:   { food: 100, stone: 0, timber: 100, ore: 100, gold: 0 },
+          cavalry:  { food: 100, stone: 100, timber: 100, ore: 0, gold: 0 },
+          siege:    { food: 0, stone: 100, timber: 100, ore: 100, gold: 0 }
+        }
+      },
+      T3: {
+        name: "T3", might: 24, baseSec: 60,
+        rss: {
+          infantry: { food: 150, stone: 150, timber: 0, ore: 150, gold: 10 },
+          ranged:   { food: 150, stone: 0, timber: 150, ore: 150, gold: 10 },
+          cavalry:  { food: 150, stone: 150, timber: 150, ore: 0, gold: 10 },
+          siege:    { food: 0, stone: 150, timber: 150, ore: 150, gold: 10 }
+        }
+      },
+      T4: {
+        name: "T4", might: 36, baseSec: 120,
+        rss: {
+          infantry: { food: 1000, stone: 1000, timber: 0, ore: 1000, gold: 500 },
+          ranged:   { food: 1000, stone: 0, timber: 1000, ore: 1000, gold: 500 },
+          cavalry:  { food: 1000, stone: 1000, timber: 1000, ore: 0, gold: 500 },
+          siege:    { food: 0, stone: 1000, timber: 1000, ore: 1000, gold: 500 }
+        }
+      }
+    };
+
+    let troopRows = loadJSON(LS_KEYS.troops, [
+      { tier: "T4", type: "infantry", qty: 50000 },
+      { tier: "T2", type: "ranged", qty: 100000 }
+    ]);
+
+    function renderTroopRows() {
+      const tr = t();
+      const container = document.getElementById("troopRowsContainer");
+      container.innerHTML = "";
+      troopRows.forEach((row, idx) => {
+        const el = document.createElement("div");
+        el.className = "grid grid-cols-12 gap-2 items-center rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-2.5";
+        el.innerHTML = `
+          <select data-idx="${idx}" data-field="tier" class="col-span-3 sm:col-span-2 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2 py-2 text-xs font-bold">
+            ${["T1", "T2", "T3", "T4"].map(tier => `<option value="${tier}" ${row.tier === tier ? "selected" : ""}>${tier}</option>`).join("")}
+          </select>
+          <select data-idx="${idx}" data-field="type" class="col-span-5 sm:col-span-4 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2 py-2 text-xs font-bold">
+            ${Object.entries(tr.troop_types).map(([k, v]) => `<option value="${k}" ${row.type === k ? "selected" : ""}>${v}</option>`).join("")}
+          </select>
+          <input type="number" min="0" inputmode="numeric" data-idx="${idx}" data-field="qty" value="${row.qty}" placeholder="${tr.qty_ph}"
+                 class="col-span-3 sm:col-span-4 rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs sm:text-sm font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-[var(--primary)]" />
+          <div class="col-span-1 sm:col-span-2 flex justify-end">
+            <button type="button" data-remove="${idx}" title="${tr.remove_row_title}"
+                    class="w-8 h-8 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--error)] hover:border-[var(--error)] transition cursor-pointer flex items-center justify-center text-sm font-bold">×</button>
+          </div>
+        `;
+        container.appendChild(el);
+      });
+
+      container.querySelectorAll("select, input").forEach(ctrl => {
+        ctrl.addEventListener("input", () => {
+          const i = Number(ctrl.dataset.idx);
+          const f = ctrl.dataset.field;
+          troopRows[i][f] = f === "qty" ? Math.max(0, parseInt(ctrl.value || "0", 10) || 0) : ctrl.value;
+          saveJSON(LS_KEYS.troops, troopRows);
+          calculateTroops();
+        });
+      });
+
+      container.querySelectorAll("[data-remove]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          troopRows.splice(Number(btn.dataset.remove), 1);
+          if (troopRows.length === 0) troopRows.push({ tier: "T4", type: "infantry", qty: 0 });
+          saveJSON(LS_KEYS.troops, troopRows);
+          renderTroopRows();
+          calculateTroops();
+        });
+      });
+    }
+
+    function calculateTroops() {
+      const tr = t();
+      const boost = Math.max(0, parseFloat(document.getElementById("troopSpeedBoost").value || "0") || 0);
+      const subsidy = Math.min(50, Math.max(0, parseFloat(document.getElementById("troopSubsidy").value || "0") || 0));
+      const speedFactor = 1 + boost / 100;
+      const costFactor = 1 - subsidy / 100;
+
+      let totalCount = 0;
+      let totalMight = 0;
+      let totalSecs = 0;
+      const rss = { food: 0, stone: 0, timber: 0, ore: 0, gold: 0 };
+
+      troopRows.forEach(r => {
+        const qty = Number(r.qty || 0);
+        const def = TROOP_DATA[r.tier];
+        if (!def || qty <= 0) return;
+        totalCount += qty;
+        totalMight += qty * def.might;
+        totalSecs += (qty * def.baseSec) / speedFactor;
+        const unitRss = def.rss[r.type];
+        Object.keys(rss).forEach(k => {
+          rss[k] += qty * unitRss[k] * costFactor;
+        });
+      });
+
+      document.getElementById("troopTotalCount").textContent = formatShortNum(totalCount);
+      document.getElementById("troopTotalMight").textContent = formatShortNum(totalMight);
+      document.getElementById("troopTotalTime").textContent = formatDurationSeconds(totalSecs);
+
+      document.getElementById("troopResourcesGrid").innerHTML = Object.entries(tr.rss_labels).map(([k, label]) => `
+        <div class="rounded-lg bg-[var(--card)] border border-[var(--card-border)] p-2.5 text-center">
+          <div class="text-[var(--muted-foreground)]">${label}</div>
+          <div class="font-extrabold text-sm tabular-nums mt-0.5">${formatShortNum(rss[k])}</div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("addTroopRowBtn").addEventListener("click", () => {
+      troopRows.push({ tier: "T4", type: "cavalry", qty: 20000 });
+      saveJSON(LS_KEYS.troops, troopRows);
+      renderTroopRows();
+      calculateTroops();
+    });
+
+    document.getElementById("resetTroopRowsBtn").addEventListener("click", () => {
+      troopRows = [{ tier: "T4", type: "infantry", qty: 0 }];
+      saveJSON(LS_KEYS.troops, troopRows);
+      renderTroopRows();
+      calculateTroops();
+      showToast(t().toast_tr_cleared);
+    });
+
+    document.getElementById("troopSpeedBoost").addEventListener("input", calculateTroops);
+    document.getElementById("troopSubsidy").addEventListener("input", calculateTroops);
+
+    // ---------- TAB 3: Monster Hunting Guide ----------
+    const MONSTERS = [
+      { ar: "جناح الصقيع", en: "Frostwing", type: "physical", f2p: "Demon Slayer, Tracker, Scarlet Bolt, Black Crow, Death Archer", tip_ar: "ضعيف ضد الضرر الجسدي. أبطاله من أسهل الفرق تطويراً.", tip_en: "Weak to physical damage. One of the easiest F2P teams to max." },
+      { ar: "ملكة النحل", en: "Queen Bee", type: "physical", f2p: "Demon Slayer, Scarlet Bolt, Tracker, Black Crow, Death Archer", tip_ar: "تتضرر بشدة من الضربات الجسدية القوية.", tip_en: "Takes heavy damage from burst physical heroes." },
+      { ar: "حاصد الأرواح", en: "Grim Reaper", type: "physical", f2p: "Trickster, Scarlet Bolt, Demon Slayer, Tracker, Death Archer", tip_ar: "تجنب إرسال السحرة تماماً لأنها مقاومة جداً للسحر.", tip_en: "Avoid magic heroes completely — highly resistant to magic." },
+      { ar: "شوكة الرعب", en: "Terrorthorn", type: "physical", f2p: "Black Crow, Scarlet Bolt, Demon Slayer, Tracker, Trickster", tip_ar: "فريق جسدي كامل مع سرعة هجوم عالية.", tip_en: "Use a full high-DPS physical squad." },
+      { ar: "الجناح الأسود", en: "Blackwing", type: "physical", f2p: "Black Crow, Tracker, Death Archer, Trickster, Demon Slayer", tip_ar: "من أهم الوحوش لعتاد الهجوم الجسدي.", tip_en: "Great monster materials for war attack gear." },
+      { ar: "وحش الثلج", en: "Snow Beast", type: "physical", f2p: "Demon Slayer, Scarlet Bolt, Tracker, Black Crow, Death Archer", tip_ar: "الهجوم الجسدي يعطي أعلى ضرر عليه.", tip_en: "Physical attacks deliver the highest damage here." },
+      { ar: "بون أبيتي (الطباخ)", en: "Bon Appeti", type: "physical", f2p: "Demon Slayer, Scarlet Bolt, Tracker, Black Crow, Trickster", tip_ar: "مقاوم للسحر، اعتمد على الرماة والضرر الجسدي.", tip_en: "Magic resistant — rely on physical & agility heroes." },
+      { ar: "شامان الفودو", en: "Voodoo Shaman", type: "physical", f2p: "Trickster, Scarlet Bolt, Demon Slayer, Tracker, Black Crow", tip_ar: "استخدم فريق جسدي سريع لضمان ضرر ممتاز.", tip_en: "Bring a fast physical lineup for consistent damage." },
+      { ar: "دريدر الجحيم", en: "Hell Drider", type: "physical", f2p: "Trickster, Scarlet Bolt, Demon Slayer, Tracker, Black Crow", tip_ar: "يُفضل استخدام أقوى فريق جسدي لديك وعدم إرسال سحرة.", tip_en: "Do not send magic heroes — stick to your strongest physical team." },
+      { ar: "الغريفين", en: "Gryphon", type: "physical", f2p: "Demon Slayer, Scarlet Bolt, Tracker, Black Crow, Trickster", tip_ar: "مقاوم للنوعين نسبياً لكن فريق F2P الجسدي ممتاز لمستوى 1–3.", tip_en: "Tough against both types; physical F2P works best for Lv 1–3." },
+      { ar: "كوتاجرور", en: "Cottageroar", type: "physical", f2p: "Demon Slayer, Tracker, Scarlet Bolt, Black Crow, Death Archer", tip_ar: "ركّز على أبطال الضرر الجسدي والعتاد المناسب.", tip_en: "Focus on physical ATK heroes and hunting gear." },
+      { ar: "سابرفانج (الناب السيف)", en: "Saberfang", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Snow Queen", tip_ar: "ضعيف ضد السحر. عتاده ممتاز لصيد الوحوش والسفر.", tip_en: "Weak to magic. Drops top-tier monster hunt gear materials." },
+      { ar: "الحصان الآلي (ميكا تروجان)", en: "Mecha Trojan", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Prima Donna", tip_ar: "أضف Prima Donna للشفاء في المستويات العالية.", tip_en: "Include Prima Donna for healing on higher levels." },
+      { ar: "تنين اليشم", en: "Jade Wyrm", type: "magic", f2p: "Incinerator, Sage of Storms, Sea Squire, Elementalist, Bombin' Goblin", tip_ar: "السحر هو المفتاح لتجاوز دفاعه الجسدي.", tip_en: "Magic bypasses its strong physical armor." },
+      { ar: "غارغانتوا", en: "Gargantua", type: "magic", f2p: "Incinerator, Elementalist, Snow Queen, Bombin' Goblin, Child of Light", tip_ar: "يضرب بقوة، في المستويات الأعلى بدّل Goblin بـ Prima Donna.", tip_en: "Hits very hard — swap Bombin' Goblin for Prima Donna at higher levels." },
+      { ar: "عملاق المد والجزر", en: "Tidal Titan", type: "magic", f2p: "Incinerator, Sage of Storms, Sea Squire, Elementalist, Snow Queen", tip_ar: "مقاوم جداً للجسدي، استخدم سحرة فقط.", tip_en: "Very resistant to physical attacks; go full magic." },
+      { ar: "نوسيروس", en: "Noceros", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Snow Queen", tip_ar: "ضعيف ضد الضرر السحري ويصنع عتاد سرعة جمع ممتاز.", tip_en: "Weak to magic and yields great gathering gear items." },
+      { ar: "اليرقة العملاقة", en: "Mega Maggot", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Snow Queen", tip_ar: "السحرة يخفضون طاقته بسرعة كبيرة.", tip_en: "Magic burst heroes melt its HP quickly." },
+      { ar: "أركتيك فليبر", en: "Arctic Flipper", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Snow Queen", tip_ar: "هاجمه بأبطال الذكاء والسحر (Magic ATK).", tip_en: "Attack with Intelligence & Magic ATK heroes." },
+      { ar: "نكروسيس", en: "Necrosis", type: "magic", f2p: "Incinerator, Sage of Storms, Child of Light, Elementalist, Prima Donna", tip_ar: "الشفاء مع السحر يحمي أبطالك لفترة أطول.", tip_en: "Combine healing with magic DPS to survive longer." },
+      { ar: "هوتكلو", en: "Hootclaw", type: "magic", f2p: "Elementalist, Child of Light, Incinerator, Prima Donna, Sage of Storms", tip_ar: "تشكيلة سحرية متوازنة مع علاج من Prima Donna.", tip_en: "Balanced magic lineup with Prima Donna sustain." },
+      { ar: "المصارع الأفعى", en: "Serpent Gladiator", type: "magic", f2p: "Incinerator, Elementalist, Bombin' Goblin, Sage of Storms, Child of Light", tip_ar: "الضربات السحرية المتتالية هي أفضل حل ضده.", tip_en: "Sustained magic damage is the best counter." },
+      { ar: "الروح المدرعة (خاص)", en: "Armored Soul", type: "magic", f2p: "Prima Donna, Incinerator, Sage of Storms, Elementalist, Bombin' Goblin", tip_ar: "وحش حدث خاص ضعيف ضد الضرر السحري.", tip_en: "Special event monster weak to magic attacks." }
+    ];
+
+    let monsterFilter = "all";
+
+    function renderMonsters() {
+      const tr = t();
+      const q = (document.getElementById("monsterSearch").value || "").trim().toLowerCase();
+      const grid = document.getElementById("monstersGrid");
+      const list = MONSTERS.filter(m => {
+        const matchType = monsterFilter === "all" || m.type === monsterFilter;
+        const matchText = !q || m.ar.toLowerCase().includes(q) || m.en.toLowerCase().includes(q) || m.f2p.toLowerCase().includes(q);
+        return matchType && matchText;
+      });
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--muted-foreground)]">${tr.m_empty}</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(m => {
+        const isMagic = m.type === "magic";
+        const badgeText = isMagic ? tr.m_badge_mag : tr.m_badge_phys;
+        const badgeStyle = isMagic
+          ? "background: rgba(59,130,246,0.14); color: var(--chart-2, #3b82f6); border: 1px solid rgba(59,130,246,0.35);"
+          : "background: rgba(245,158,11,0.14); color: var(--warning, #d97706); border: 1px solid rgba(245,158,11,0.35);";
+
+        const primaryName = currentLang === "ar" ? m.ar : m.en;
+        const secondaryName = currentLang === "ar" ? m.en : m.ar;
+        const tipText = currentLang === "ar" ? m.tip_ar : m.tip_en;
+        const lineupAlign = currentLang === "ar" ? "text-align: right;" : "text-align: left;";
+
+        return `
+          <div class="rounded-2xl bg-[var(--content)] border border-[var(--card-border)] p-3.5 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-sm font-extrabold text-[var(--foreground)]">${primaryName}</div>
+                <div class="text-xs text-[var(--muted-foreground)]">${secondaryName}</div>
+              </div>
+              <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full" style="${badgeStyle}">${badgeText}</span>
+            </div>
+            <div class="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-2.5 text-xs">
+              <div class="text-[var(--muted-foreground)] font-bold mb-1">${tr.m_f2p_lbl}</div>
+              <div class="font-bold text-[var(--foreground)] leading-relaxed" dir="ltr" style="${lineupAlign}">${m.f2p}</div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">💡 ${tipText}</p>
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("monsterSearch").addEventListener("input", renderMonsters);
+    document.querySelectorAll(".mfilter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        monsterFilter = btn.dataset.mfilter;
+        document.querySelectorAll(".mfilter-btn").forEach(b => {
+          const active = b === btn;
+          b.classList.toggle("bg-[var(--primary)]", active);
+          b.classList.toggle("text-[var(--primary-foreground)]", active);
+          b.classList.toggle("border", !active);
+          b.classList.toggle("border-[var(--border)]", !active);
+          b.classList.toggle("text-[var(--muted-foreground)]", !active);
+        });
+        renderMonsters();
+      });
+    });
+
+    // ---------- TAB 4: Battle Counters ----------
+    const COUNTERS = {
+      infantry: {
+        ar: {
+          enemyTitle: "العدو يعتمد على المشاة (Infantry)",
+          send: "🐎 فرسان (Cavalry Blast)",
+          phalanx: "مصفوفة الفرسان (Cav Phalanx) أو الإسفين",
+          avoid: "تجنب إرسال الرماة (Ranged) لأن المشاة تسحقهم بسهولة!",
+          ratio: "مثال توزيع: 95% فرسان + 4% مشاة + 1% رماة (أو 4 جنود عزل من كل نوع)."
+        },
+        en: {
+          enemyTitle: "Enemy is Infantry-heavy",
+          send: "🐎 Cavalry Blast",
+          phalanx: "Cavalry Phalanx or Cavalry Wedge",
+          avoid: "Avoid sending Ranged — Infantry counters them heavily!",
+          ratio: "Sample ratio: 95% Cavalry + 4% Infantry + 1% Ranged (or 4-troop buffers)."
+        }
+      },
+      ranged: {
+        ar: {
+          enemyTitle: "العدو يعتمد على الرماة (Ranged)",
+          send: "🛡️ مشاة (Infantry Blast)",
+          phalanx: "مصفوفة المشاة (Inf Phalanx) أو الإسفين",
+          avoid: "تجنب إرسال الفرسان (Cavalry) لأن الرماة يبيدونهم بسرعة!",
+          ratio: "مثال توزيع: 95% مشاة + 4% فرسان + 1% رماة (مع أبطال مشاة ومصفوفة مشاة)."
+        },
+        en: {
+          enemyTitle: "Enemy is Ranged-heavy",
+          send: "🛡️ Infantry Blast",
+          phalanx: "Infantry Phalanx or Infantry Wedge",
+          avoid: "Avoid sending Cavalry — Ranged destroys them quickly!",
+          ratio: "Sample ratio: 95% Infantry + 4% Cavalry + 1% Ranged (with Inf heroes & formation)."
+        }
+      },
+      cavalry: {
+        ar: {
+          enemyTitle: "العدو يعتمد على الفرسان (Cavalry)",
+          send: "🏹 رماة (Ranged Blast)",
+          phalanx: "مصفوفة الرماة (Ranged Phalanx) أو الإسفين",
+          avoid: "تجنب إرسال المشاة (Infantry) لأن الفرسان يتفوقون عليهم!",
+          ratio: "مثال توزيع: 95% رماة + 4% مشاة + 1% فرسان (مع أبطال رماة قوية)."
+        },
+        en: {
+          enemyTitle: "Enemy is Cavalry-heavy",
+          send: "🏹 Ranged Blast",
+          phalanx: "Ranged Phalanx or Ranged Wedge",
+          avoid: "Avoid sending Infantry — Cavalry easily counters them!",
+          ratio: "Sample ratio: 95% Ranged + 4% Infantry + 1% Cavalry (with strong Ranged heroes)."
+        }
+      }
+    };
+
+    let selectedEnemyKey = "infantry";
+
+    function selectEnemy(key) {
+      selectedEnemyKey = key;
+      const tr = t();
+      document.querySelectorAll(".enemy-btn").forEach(b => {
+        const active = b.dataset.enemy === key;
+        b.classList.toggle("border-2", active);
+        b.classList.toggle("border-[var(--primary)]", active);
+        b.classList.toggle("border", !active);
+        b.classList.toggle("border-[var(--border)]", !active);
+      });
+      const c = COUNTERS[key][currentLang];
+      document.getElementById("counterResult").innerHTML = `
+        <div class="text-xs font-bold text-[var(--muted-foreground)]">${c.enemyTitle}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">${tr.c_best_counter_lbl}</div>
+            <div class="text-base sm:text-lg font-black text-[var(--success)] mt-1">${c.send}</div>
+          </div>
+          <div class="rounded-xl bg-[var(--card)] border border-[var(--card-border)] p-3">
+            <div class="text-xs text-[var(--muted-foreground)]">${tr.c_phalanx_lbl}</div>
+            <div class="text-sm font-extrabold text-[var(--primary)] mt-1">${c.phalanx}</div>
+          </div>
+        </div>
+        <div class="text-xs text-[var(--foreground)] font-semibold">📌 ${c.ratio}</div>
+        <div class="text-xs font-bold" style="color: var(--error);">⚠️ ${c.avoid}</div>
+      `;
+    }
+
+    document.querySelectorAll(".enemy-btn").forEach(b => {
+      b.addEventListener("click", () => selectEnemy(b.dataset.enemy));
+    });
+
+    // ---------- TAB 5: Shield Timer & Daily Checklist ----------
+    let shieldEndMs = Number(localStorage.getItem(LS_KEYS.shieldEnd) || 0);
+
+    function updateShieldUI() {
+      const tr = t();
+      const now = Date.now();
+      const disp = document.getElementById("shieldCountdownDisplay");
+      const endsAt = document.getElementById("shieldEndsAtText");
+      const hDot = document.getElementById("headerShieldDot");
+      const hLabel = document.getElementById("headerShieldLabel");
+
+      if (!shieldEndMs || shieldEndMs <= now) {
+        if (shieldEndMs && shieldEndMs <= now) {
+          shieldEndMs = 0;
+          localStorage.removeItem(LS_KEYS.shieldEnd);
+        }
+        disp.textContent = "00:00:00";
+        endsAt.textContent = tr.shield_off_txt;
+        hDot.style.background = "var(--error)";
+        hLabel.textContent = tr.shield_off_hdr;
+        return;
+      }
+
+      const diffSec = Math.floor((shieldEndMs - now) / 1000);
+      const d = Math.floor(diffSec / 86400);
+      const h = Math.floor((diffSec % 86400) / 3600);
+      const m = Math.floor((diffSec % 3600) / 60);
+      const s = diffSec % 60;
+      const formatted = d > 0
+        ? `${d}d ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+        : `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+
+      disp.textContent = formatted;
+      endsAt.textContent = tr.shield_ends(new Date(shieldEndMs));
+
+      const low = diffSec < 1800;
+      hDot.style.background = low ? "var(--warning)" : "var(--success)";
+      hLabel.textContent = `${tr.shield_on_hdr} ${formatted}`;
+    }
+
+    document.querySelectorAll(".shield-start-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const hrs = Number(btn.dataset.shield);
+        shieldEndMs = Date.now() + hrs * 3600 * 1000;
+        localStorage.setItem(LS_KEYS.shieldEnd, String(shieldEndMs));
+        updateShieldUI();
+        showToast(t().toast_sh_started + btn.textContent);
+      });
+    });
+
+    document.getElementById("stopShieldBtn").addEventListener("click", () => {
+      shieldEndMs = 0;
+      localStorage.removeItem(LS_KEYS.shieldEnd);
+      updateShieldUI();
+      showToast(t().toast_sh_stopped);
+    });
+
+    setInterval(updateShieldUI, 1000);
+
+    // Daily Checklist
+    const DEFAULT_DAILY = [
+      { id: "energy", ar: "استهلاك طاقة صيد الوحوش وعدم تركها ممتلئة", en: "Spend monster hunt energy so it doesn't sit full", done: false },
+      { id: "helps", ar: "الضغط على مساعدات التحالف وفتح صناديق الهدايا", en: "Send guild helps & claim all guild gift boxes", done: false },
+      { id: "training", ar: "استمرار تدريب الجنود والبحث والبناء", en: "Keep troops training, research & building active", done: false },
+      { id: "gather", ar: "إرسال الفيالق لجمع الموارد", en: "Keep armies out gathering resource tiles", done: false },
+      { id: "colo", ar: "لعب معارك الكولوسيوم اليومية للحصول على جواهر", en: "Play daily Colosseum battles to earn Gems", done: false },
+      { id: "shelter", ar: "التأكد من الدرع أو حماية القائد في المأوى", en: "Verify shield duration or keep leader sheltered", done: false },
+      { id: "hell", ar: "متابعة جوائز تحدي 24 ساعة أو حدث الجحيم", en: "Check 24h Challenge & Hell Event rewards", done: false }
+    ];
+
+    function migrateDaily(items) {
+      return DEFAULT_DAILY.map(def => {
+        const found = Array.isArray(items) ? items.find(x => x.id === def.id) : null;
+        return { ...def, done: found ? Boolean(found.done) : false };
+      });
+    }
+
+    let dailyItems = migrateDaily(loadJSON(LS_KEYS.daily, DEFAULT_DAILY));
+
+    function renderDaily() {
+      const tr = t();
+      const ul = document.getElementById("dailyChecklist");
+      ul.innerHTML = dailyItems.map((item, i) => `
+        <li>
+          <label class="flex items-center gap-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] px-3 py-2.5 cursor-pointer hover:border-[var(--primary)] transition">
+            <input type="checkbox" data-didx="${i}" ${item.done ? "checked" : ""} class="w-4 h-4 accent-[var(--primary)] rounded cursor-pointer" />
+            <span class="text-xs sm:text-sm font-semibold ${item.done ? "line-through text-[var(--muted-foreground)]" : "text-[var(--foreground)]"}">${item[currentLang]}</span>
+          </label>
+        </li>
+      `).join("");
+
+      const doneCount = dailyItems.filter(x => x.done).length;
+      const total = dailyItems.length;
+      const pct = total ? Math.round((doneCount / total) * 100) : 0;
+      document.getElementById("dailyProgressText").textContent = tr.daily_progress(doneCount, total, pct);
+      document.getElementById("dailyProgressBar").style.width = `${pct}%`;
+
+      ul.querySelectorAll("input[type=checkbox]").forEach(cb => {
+        cb.addEventListener("change", () => {
+          dailyItems[Number(cb.dataset.didx)].done = cb.checked;
+          saveJSON(LS_KEYS.daily, dailyItems);
+          renderDaily();
+        });
+      });
+    }
+
+    document.getElementById("resetDailyBtn").addEventListener("click", () => {
+      dailyItems = dailyItems.map(x => ({ ...x, done: false }));
+      saveJSON(LS_KEYS.daily, dailyItems);
+      renderDaily();
+      showToast(t().toast_daily_reset);
+    });
+
+    // ---------- Footer WhatsApp Copy ----------
+    document.getElementById("copyWhatsappBtn").addEventListener("click", async () => {
+      const num = "+21620197176";
+      try {
+        await navigator.clipboard.writeText(num);
+        showToast(t().toast_copied + num);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = num;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(t().toast_copied + num);
+      }
+    });
+
+    // ---------- Apply Full Language ----------
+    function applyLanguage(lang, notify = false) {
+      currentLang = lang === "en" ? "en" : "ar";
+      try { localStorage.setItem(LS_KEYS.lang, currentLang); } catch {}
+      const tr = t();
+
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+      document.title = tr.doc_title;
+
+      document.getElementById("appTitle").textContent = tr.app_title;
+      document.getElementById("appSubtitle").textContent = tr.app_subtitle;
+      document.getElementById("langToggleLabel").textContent = tr.lang_btn;
+      document.getElementById("navTabs").setAttribute("aria-label", tr.nav_aria);
+      document.getElementById("monsterSearch").placeholder = tr.m_search_ph;
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (typeof tr[key] === "string") {
+          el.textContent = tr[key];
+        }
+      });
+
+      // SVG labels
+      document.querySelectorAll(".svg-beats").forEach(el => { el.textContent = tr.svg_beats; });
+      document.getElementById("svgNodeInf").textContent = tr.svg_inf;
+      document.getElementById("svgNodeRng").textContent = tr.svg_rng;
+      document.getElementById("svgNodeCav").textContent = tr.svg_cav;
+
+      // Battle tips list
+      document.getElementById("battleTipsList").innerHTML = tr.battle_tips
+        .map(([bold, body]) => `<li><strong class="text-[var(--foreground)]">${bold}</strong> ${body}</li>`)
+        .join("");
+
+      // F2P roadmap cards
+      document.getElementById("f2pRoadmapGrid").innerHTML = tr.f2p_cards
+        .map(c => `
+          <div class="rounded-xl bg-[var(--content)] border border-[var(--card-border)] p-3 space-y-1">
+            <div class="font-extrabold text-[var(--foreground)]">${c.title}</div>
+            <p class="text-[var(--muted-foreground)] leading-relaxed">${c.text}</p>
+          </div>
+        `).join("");
+
+      // Re-render all dynamic sections
+      renderSpeedupInputs();
+      updateSpeedupSummary();
+      renderTroopRows();
+      calculateTroops();
+      renderMonsters();
+      selectEnemy(selectedEnemyKey);
+      updateShieldUI();
+      renderDaily();
+
+      if (notify) showToast(tr.toast_lang);
+    }
+
+    document.getElementById("langToggleBtn").addEventListener("click", () => {
+      applyLanguage(currentLang === "ar" ? "en" : "ar", true);
+    });
+
+
+    // ---------- Standalone Theme Toggle ----------
+    const THEME_KEY = "lm_mariem22_theme_v1";
+    function applyTheme(theme) {
+      const th = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", th);
+      const icon = document.getElementById("themeToggleIcon");
+      if (icon) icon.textContent = th === "dark" ? "☀️" : "🌙";
+      const meta = document.querySelector("meta[name=\"theme-color\"]");
+      if (meta) meta.setAttribute("content", th === "dark" ? "#0d111a" : "#f4f6fa");
+      try { localStorage.setItem(THEME_KEY, th); } catch {}
+    }
+    const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+    applyTheme(savedTheme);
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    });
+
+    // Initial render
+    applyLanguage(currentLang, false);
+  </script>
+</body>
+</html>
